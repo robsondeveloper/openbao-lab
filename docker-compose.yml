@@ -1,0 +1,114 @@
+# ---------------------------------------------------------------------------
+# OpenBao Lab — sobe tudo com:  docker compose up -d --build
+#
+# Portas (todas fora do padrão para não conflitar com outros containers):
+#   OpenBao    28200  (padrão seria 8200)   → API e UI nativa: http://localhost:28200/ui
+#   Backend    28180  (padrão seria 8080)   → Swagger: http://localhost:28180/q/swagger-ui
+#   Frontend   24300  (padrão seria 4200)   → http://localhost:24300
+#   PostgreSQL 25432  (padrão seria 5432)   → dentro da rede do compose continua 5432
+#
+# As portas são publicadas apenas em 127.0.0.1 (só esta máquina acessa).
+# ---------------------------------------------------------------------------
+name: openbao-lab
+
+services:
+  openbao:
+    image: openbao/openbao:2.7.3
+    container_name: openbao-lab-openbao
+    # "server" faz o entrypoint rodar: bao server -config=/openbao/config
+    command: ["server"]
+    environment:
+      # Usado pela CLI "bao" dentro do container (docker exec ... bao status)
+      BAO_ADDR: http://127.0.0.1:28200
+    ports:
+      - "127.0.0.1:28200:28200"
+    volumes:
+      - ./openbao/openbao.hcl:/openbao/config/openbao.hcl:ro
+      - openbao-dados:/openbao/file
+      - openbao-auditoria:/openbao/logs
+    healthcheck:
+      # Só verifica se o processo responde: inicializar e deslacrar é trabalho do backend.
+      # Sem os parâmetros, /sys/health devolve 501 (não inicializado) ou 503 (selado).
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:28200/v1/sys/health?uninitcode=200&sealedcode=200"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:18-alpine
+    container_name: openbao-lab-postgres
+    environment:
+      POSTGRES_DB: loja
+      POSTGRES_USER: lab_admin
+      POSTGRES_PASSWORD: lab_admin_senha
+      TZ: America/Cuiaba
+    ports:
+      - "127.0.0.1:25432:5432"
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - postgres-dados:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "lab_admin", "-d", "loja"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: openbao-lab-backend:latest
+    container_name: openbao-lab-backend
+    environment:
+      OPENBAO_URL: http://openbao:28200
+      # Como o BACKEND fala com o Postgres (testar credenciais, listar usuários)
+      LAB_POSTGRES_JDBC_URL: jdbc:postgresql://postgres:5432/loja
+      # Como o OPENBAO fala com o Postgres (o plugin usa o formato de URL do Go/pgx)
+      LAB_POSTGRES_URL_OPENBAO: "postgresql://{{username}}:{{password}}@postgres:5432/loja?sslmode=disable"
+      LAB_POSTGRES_USUARIO: lab_admin
+      LAB_POSTGRES_SENHA: lab_admin_senha
+      TZ: America/Cuiaba
+    ports:
+      - "127.0.0.1:28180:28180"
+    volumes:
+      # Chaves de deslacre e token raiz gerados no "bao operator init" (APENAS para estudo!)
+      - backend-dados:/app/dados
+      # O mesmo volume em que o OpenBao grava o log de auditoria, somente leitura.
+      # nocopy: o Docker não copia a pasta da imagem do backend (dona root) para o volume,
+      # o que tiraria do usuário "openbao" a permissão de escrever o log.
+      - type: volume
+        source: openbao-auditoria
+        target: /app/auditoria
+        read_only: true
+        volume:
+          nocopy: true
+    depends_on:
+      openbao:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # A imagem JRE não tem curl/wget: usamos o /dev/tcp do bash para chamar o health check
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/28180 && printf 'GET /q/health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: openbao-lab-frontend:latest
+    container_name: openbao-lab-frontend
+    ports:
+      - "127.0.0.1:24300:24300"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  openbao-dados:
+  openbao-auditoria:
+  postgres-dados:
+  backend-dados:
