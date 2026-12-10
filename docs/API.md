@@ -31,12 +31,15 @@ embrulhada em `Resultado<T>`:
   "cabecalhos": ["X-Vault-Wrap-TTL: 60s"],            // cabeçalhos relevantes além do token (pode ser [])
   "corpo": "{\"data\":{\"senha\":\"123\"}}",          // JSON enviado (mascarado, truncado) ou null
   "resposta": "{\"data\":{...}}",                     // JSON recebido (mascarado, truncado) ou null
-  "erro": null                // mensagem de erro do OpenBao/SQL, ou null
+  "erro": null                // mensagem de erro do OpenBao/SQL; null no sucesso e nos status que o
+                              // backend esperava (ex.: 404 de uma lista vazia — o status continua visível)
 }
 ```
 
-Mascaramento: os valores de `client_token`, `token`, `secret_id`, `password`, `private_key` e `key`
-aparecem como `s.Amn0••••` (4 primeiros caracteres + `••••`). O que o usuário digitou nos formulários
+Mascaramento: os campos `client_token`, `token`, `root_token`, `secret_id`, `password`, `private_key`,
+`key`, `keys` e `keys_base64` — e qualquer valor com formato de token (`s.`, `b.` ou `r.` seguido de 16
+ou mais caracteres) — aparecem como `s.Amn0••••` (4 primeiros caracteres + `••••`); valores com menos de
+8 caracteres viram só `••••`, para não ficarem expostos por inteiro. O que o usuário digitou nos formulários
 (dados de segredos, texto a cifrar) aparece como foi enviado — é um laboratório.
 
 ### Erros
