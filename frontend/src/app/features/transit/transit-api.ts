@@ -14,7 +14,7 @@ import {
 @Service()
 export class TransitApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/transit/chaves';
+  private readonly base = '/v1/transit/chaves';
 
   private url(nome: string, acao = ''): string {
     return `${this.base}/${encodeURIComponent(nome)}${acao ? '/' + acao : ''}`;

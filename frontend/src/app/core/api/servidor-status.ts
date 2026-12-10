@@ -7,7 +7,7 @@ export type EstadoServidor = EstadoSaude | 'VERIFICANDO';
 
 const INTERVALO_MS = 15_000;
 
-/** Consulta /api/sistema/saude periodicamente (silencioso, fora do terminal) para o badge de status. */
+/** Consulta /v1/sistema/saude periodicamente (silencioso, fora do terminal) para o badge de status. */
 @Service()
 export class ServidorStatus {
   private readonly http = inject(HttpClient);
@@ -25,7 +25,7 @@ export class ServidorStatus {
   /** Pode ser chamado pelas páginas depois de selar/deslacrar para atualizar o badge na hora. */
   verificar(): void {
     this.http
-      .get<Resultado<Saude>>('/api/sistema/saude', {
+      .get<Resultado<Saude>>('/v1/sistema/saude', {
         context: new HttpContext().set(SILENCIOSO, true),
       })
       .subscribe({

@@ -71,6 +71,6 @@ class ConsoleResourceTest {
     }
 
     private static ValidatableResponse executar(String corpo) {
-        return given().contentType(ContentType.JSON).body(corpo).when().post("/api/console").then();
+        return given().contentType(ContentType.JSON).body(corpo).when().post("/v1/console").then();
     }
 }

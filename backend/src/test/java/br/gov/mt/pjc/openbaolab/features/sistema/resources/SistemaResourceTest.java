@@ -19,13 +19,13 @@ class SistemaResourceTest {
 
     @Test
     void deveMostrarOServidorPreparadoEIdempotente() {
-        given().when().get("/api/sistema/saude").then()
+        given().when().get("/v1/sistema/saude").then()
                 .statusCode(200)
                 .body("dados.estado", equalTo("ATIVO"))
                 .body("dados.versao", notNullValue())
                 .body("chamadas[0].caminho", startsWith("/v1/sys/"));
 
-        given().when().get("/api/sistema/status").then()
+        given().when().get("/v1/sistema/status").then()
                 .statusCode(200)
                 .body("dados.inicializado", equalTo(true))
                 .body("dados.selado", equalTo(false))
@@ -37,13 +37,13 @@ class SistemaResourceTest {
                 .body("dados.auditorias.caminho", hasItem("arquivo/"));
 
         // A preparação já rodou no startup: rodar de novo não pode criar nada
-        given().contentType(ContentType.JSON).when().post("/api/sistema/preparar").then()
+        given().contentType(ContentType.JSON).when().post("/v1/sistema/preparar").then()
                 .statusCode(200)
                 .body("dados.passos.situacao", everyItem(in(new String[]{"JA_EXISTIA", "ATUALIZADO"})))
                 .body("dados.passos.situacao", not(hasItem("CRIADO")))
                 .body("chamadas[0].cli", equalTo("bao secrets list"));
 
-        given().when().get("/api/sistema/credenciais").then()
+        given().when().get("/v1/sistema/credenciais").then()
                 .statusCode(200)
                 .body("dados.tokenRaiz", startsWith("s."))
                 .body("dados.comandos[0]", startsWith("docker exec -it -e BAO_TOKEN="));

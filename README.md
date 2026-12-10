@@ -56,7 +56,7 @@ docker compose up -d --build
 | Serviço | Endereço | Porta padrão evitada |
 |---|---|---|
 | Frontend | http://localhost:24300 | 4200 |
-| Backend (API) | http://localhost:28180/api | 8080 |
+| Backend (API) | http://localhost:28180/v1 | 8080 |
 | Swagger UI | http://localhost:28180/q/swagger-ui | — |
 | Health check | http://localhost:28180/q/health | — |
 | OpenBao (API e UI nativa) | http://localhost:28200 — UI em http://localhost:28200/ui | 8200 |
@@ -84,7 +84,7 @@ backend também deslacra (ele repete o passo 2).
 
 ### CLI `bao`
 
-A tela inicial e `GET /api/sistema/credenciais` mostram o token raiz. Com ele, abra um shell no container
+A tela inicial e `GET /v1/sistema/credenciais` mostram o token raiz. Com ele, abra um shell no container
 do OpenBao:
 
 ```bash
@@ -216,7 +216,7 @@ docker run --rm --network openbao-lab_default -v "$PWD/backend:/src:ro" \
 ```bash
 cd frontend
 npm install
-npm start                 # http://localhost:24301 — /api é encaminhado para localhost:28180
+npm start                 # http://localhost:24301 — /v1 é encaminhado para localhost:28180
 ```
 
 ## Configuração do OpenBao

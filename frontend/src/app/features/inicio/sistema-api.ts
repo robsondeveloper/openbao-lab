@@ -5,7 +5,7 @@ import { Credenciais, Preparacao, Resultado, Status } from '../../core/api/model
 @Service()
 export class SistemaApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/sistema';
+  private readonly base = '/v1/sistema';
 
   status() {
     return this.http.get<Resultado<Status>>(`${this.base}/status`);

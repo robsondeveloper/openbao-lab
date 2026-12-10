@@ -22,7 +22,7 @@ class DatabaseResourceTest {
 
     @Test
     void deveGerarTestarRenovarERevogarCredenciaisDinamicas() {
-        given().when().get("/api/database/configuracao").then()
+        given().when().get("/v1/database/configuracao").then()
                 .statusCode(200)
                 .body("dados.conexao.plugin", equalTo("postgresql-database-plugin"))
                 .body("dados.conexao.papeisPermitidos", hasItems("leitura", "escrita"))
@@ -45,15 +45,15 @@ class DatabaseResourceTest {
                 .body("dados.conectou", equalTo(true))
                 .body("dados.escritaPermitida", equalTo(true));
 
-        given().when().get("/api/database/leases").then()
+        given().when().get("/v1/database/leases").then()
                 .statusCode(200)
                 .body("dados.leaseId", hasItem(leaseId));
-        given().when().get("/api/database/usuarios").then()
+        given().when().get("/v1/database/usuarios").then()
                 .statusCode(200)
                 .body("dados.nome", hasItem(usuario));
 
         given().contentType(ContentType.JSON).body("{\"leaseId\": \"" + leaseId + "\", \"incrementoSegundos\": 300}")
-                .when().post("/api/database/leases/renovar").then()
+                .when().post("/v1/database/leases/renovar").then()
                 .statusCode(200)
                 .body("dados.ttlSegundos", greaterThan(120))
                 .body("chamadas[0].cli", equalTo("bao lease renew -increment=300s " + leaseId));
@@ -65,27 +65,27 @@ class DatabaseResourceTest {
         testar(usuario, (String) leitura.get("senha"))
                 .body("dados.conectou", equalTo(false))
                 .body("dados.mensagem", containsString("Login recusado"));
-        given().when().get("/api/database/usuarios").then()
+        given().when().get("/v1/database/usuarios").then()
                 .statusCode(200)
                 .body("dados.nome", not(hasItem(usuario)));
-        given().when().get("/api/database/leases").then()
+        given().when().get("/v1/database/leases").then()
                 .statusCode(200)
                 .body("dados.leaseId", not(hasItem(leaseId)));
     }
 
     @Test
     void deveValidarPapelELease() {
-        given().contentType(ContentType.JSON).when().post("/api/database/papeis/admin/credenciais").then().statusCode(400);
+        given().contentType(ContentType.JSON).when().post("/v1/database/papeis/admin/credenciais").then().statusCode(400);
         given().contentType(ContentType.JSON).body("""
                 {"leaseId": "sys/qualquer/coisa"}
-                """).when().post("/api/database/leases/revogar").then().statusCode(400);
+                """).when().post("/v1/database/leases/revogar").then().statusCode(400);
         given().contentType(ContentType.JSON).body("""
                 {"leaseId": "database/creds/leitura/abc", "incrementoSegundos": 5}
-                """).when().post("/api/database/leases/renovar").then().statusCode(400);
+                """).when().post("/v1/database/leases/renovar").then().statusCode(400);
     }
 
     private static Map<String, Object> gerar(String papel) {
-        return given().contentType(ContentType.JSON).when().post("/api/database/papeis/" + papel + "/credenciais").then()
+        return given().contentType(ContentType.JSON).when().post("/v1/database/papeis/" + papel + "/credenciais").then()
                 .statusCode(200)
                 .body("dados.usuario", startsWith("v-root-" + papel + "-"))
                 .body("dados.leaseId", startsWith("database/creds/" + papel + "/"))
@@ -95,12 +95,12 @@ class DatabaseResourceTest {
 
     private static ValidatableResponse testar(String usuario, String senha) {
         return given().contentType(ContentType.JSON).body("{\"usuario\": \"" + usuario + "\", \"senha\": \"" + senha + "\"}")
-                .when().post("/api/database/testar").then().statusCode(200);
+                .when().post("/v1/database/testar").then().statusCode(200);
     }
 
     private static void revogar(String leaseId) {
         given().contentType(ContentType.JSON).body("{\"leaseId\": \"" + leaseId + "\"}")
-                .when().post("/api/database/leases/revogar").then()
+                .when().post("/v1/database/leases/revogar").then()
                 .statusCode(200)
                 .body("dados.removido", equalTo(true));
     }

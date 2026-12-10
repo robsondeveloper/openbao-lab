@@ -5,7 +5,7 @@ import { Politica, Remocao, Resultado } from '../../core/api/modelos';
 @Service()
 export class PoliticasApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/politicas';
+  private readonly base = '/v1/politicas';
 
   nomes() {
     return this.http.get<Resultado<string[]>>(this.base);

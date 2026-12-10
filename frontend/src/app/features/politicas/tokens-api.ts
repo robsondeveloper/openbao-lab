@@ -27,7 +27,7 @@ export interface PedidoTeste {
 @Service()
 export class TokensApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/tokens';
+  private readonly base = '/v1/tokens';
 
   tokens() {
     return this.http.get<Resultado<TokenResumo[]>>(this.base);

@@ -1,8 +1,9 @@
 # OpenBao Lab — contrato da API REST
 
-Backend Quarkus em `http://localhost:28180`. Todos os recursos ficam sob **`/api`** (o prefixo `/v1`
-aparece só nas chamadas ao próprio OpenBao, mostradas no terminal). Swagger:
-`http://localhost:28180/q/swagger-ui`.
+Backend Quarkus em `http://localhost:28180`. Todos os recursos ficam sob **`/v1`** — o mesmo prefixo da
+API do OpenBao, mas em outro servidor: `/v1/kv/segredos` é o backend (porta 28180); o `caminho` de cada
+`Chamada` mostrada no terminal, como `/v1/secret/data/...`, é a URL no OpenBao (porta 28200). Swagger e
+health check continuam em `http://localhost:28180/q/...`.
 
 ## Envelope didático
 
@@ -58,9 +59,9 @@ Datas: ISO-8601 (`2026-12-10T19:39:13.959Z`). Durações (`ttl...Segundos`) em s
 
 ---
 
-## Sistema — `/api/sistema`
+## Sistema — `/v1/sistema`
 
-### `GET /api/sistema/saude` → `Resultado<Saude>`
+### `GET /v1/sistema/saude` → `Resultado<Saude>`
 Usado pelo badge de status (o frontend chama em silêncio, a cada 15 s). Nunca falha: se o OpenBao não
 responder, volta `INDISPONIVEL`.
 ```jsonc
@@ -68,7 +69,7 @@ responder, volta `INDISPONIVEL`.
 // estado: "ATIVO" | "SELADO" | "NAO_INICIALIZADO" | "INDISPONIVEL"
 ```
 
-### `GET /api/sistema/status` → `Resultado<Status>`
+### `GET /v1/sistema/status` → `Resultado<Status>`
 ```jsonc
 {
   "inicializado": true, "selado": false, "tipoSelo": "shamir",
@@ -81,7 +82,7 @@ responder, volta `INDISPONIVEL`.
 ```
 Selado → listas vazias (não é erro).
 
-### `POST /api/sistema/preparar` → `Resultado<Preparacao>`
+### `POST /v1/sistema/preparar` → `Resultado<Preparacao>`
 Aplica, de forma idempotente, toda a configuração do laboratório (engines, políticas, AppRole, CA,
 chaves Transit, conexão com o banco). O backend já faz isso sozinho ao subir; o botão existe para o
 aluno ver cada chamada no terminal.
@@ -90,11 +91,11 @@ aluno ver cada chamada no terminal.
 // situacao: "CRIADO" | "JA_EXISTIA" | "ATUALIZADO"
 ```
 
-### `POST /api/sistema/recriar` → `Resultado<Preparacao>`
+### `POST /v1/sistema/recriar` → `Resultado<Preparacao>`
 Desmonta engines/auth do lab e remove as políticas do lab (apaga segredos, chaves, certificados e
 revoga credenciais), depois prepara tudo de novo.
 
-### `GET /api/sistema/credenciais` → `Resultado<Credenciais>`
+### `GET /v1/sistema/credenciais` → `Resultado<Credenciais>`
 Somente para estudo — nunca exponha isso num sistema real.
 ```jsonc
 {
@@ -106,7 +107,7 @@ Somente para estudo — nunca exponha isso num sistema real.
 
 ---
 
-## Selo — `/api/selo`
+## Selo — `/v1/selo`
 
 `Selo`:
 ```jsonc
@@ -119,16 +120,16 @@ Somente para estudo — nunca exponha isso num sistema real.
 
 | Método | Caminho | Corpo | Retorno |
 |---|---|---|---|
-| GET | `/api/selo` | — | `Resultado<Selo>` |
-| POST | `/api/selo/selar` | — | `Resultado<Selo>` |
-| POST | `/api/selo/deslacrar` | `{ "chave": "base64..." }` (obrigatória) | `Resultado<Selo>` |
-| POST | `/api/selo/reiniciar` | — (descarta as partes já enviadas) | `Resultado<Selo>` |
+| GET | `/v1/selo` | — | `Resultado<Selo>` |
+| POST | `/v1/selo/selar` | — | `Resultado<Selo>` |
+| POST | `/v1/selo/deslacrar` | `{ "chave": "base64..." }` (obrigatória) | `Resultado<Selo>` |
+| POST | `/v1/selo/reiniciar` | — (descarta as partes já enviadas) | `Resultado<Selo>` |
 
 Chave inválida → 400 com a mensagem do OpenBao.
 
 ---
 
-## KV v2 — `/api/kv` (engine montada em `secret/`)
+## KV v2 — `/v1/kv` (engine montada em `secret/`)
 
 `caminho` é relativo ao mount: `lab/app/config`. Regex: `^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$`, até 200
 caracteres.
@@ -154,14 +155,14 @@ caracteres.
 
 | Método | Caminho | Corpo / query | Retorno |
 |---|---|---|---|
-| GET | `/api/kv/segredos` | — (lista recursiva, até 5 níveis de pasta) | `Resultado<SegredoResumo[]>` |
-| GET | `/api/kv/segredo?caminho=lab/app/config&versao=2` | `versao` opcional | `Resultado<Segredo>` |
-| PUT | `/api/kv/segredo` | `{ "caminho", "dados": {chave: valor}, "cas": number \| null }` | `Resultado<Metadados>` |
-| DELETE | `/api/kv/segredo?caminho=...` | — apaga metadados e TODAS as versões | `Resultado<Remocao>` |
-| GET | `/api/kv/metadados?caminho=...` | — | `Resultado<Metadados>` |
-| POST | `/api/kv/versoes/excluir` | `{ "caminho", "versoes": [1,2] }` | `Resultado<Metadados>` |
-| POST | `/api/kv/versoes/restaurar` | `{ "caminho", "versoes": [1] }` | `Resultado<Metadados>` |
-| POST | `/api/kv/versoes/destruir` | `{ "caminho", "versoes": [1] }` | `Resultado<Metadados>` |
+| GET | `/v1/kv/segredos` | — (lista recursiva, até 5 níveis de pasta) | `Resultado<SegredoResumo[]>` |
+| GET | `/v1/kv/segredo?caminho=lab/app/config&versao=2` | `versao` opcional | `Resultado<Segredo>` |
+| PUT | `/v1/kv/segredo` | `{ "caminho", "dados": {chave: valor}, "cas": number \| null }` | `Resultado<Metadados>` |
+| DELETE | `/v1/kv/segredo?caminho=...` | — apaga metadados e TODAS as versões | `Resultado<Remocao>` |
+| GET | `/v1/kv/metadados?caminho=...` | — | `Resultado<Metadados>` |
+| POST | `/v1/kv/versoes/excluir` | `{ "caminho", "versoes": [1,2] }` | `Resultado<Metadados>` |
+| POST | `/v1/kv/versoes/restaurar` | `{ "caminho", "versoes": [1] }` | `Resultado<Metadados>` |
+| POST | `/v1/kv/versoes/destruir` | `{ "caminho", "versoes": [1] }` | `Resultado<Metadados>` |
 
 `dados`: 1 a 20 pares; chave `^[A-Za-z0-9_.-]{1,60}$`, valor até 2000 caracteres.
 CAS (check-and-set): `cas: 0` só grava se o segredo não existir; `cas: N` só grava se a versão atual for N.
@@ -170,7 +171,7 @@ Divergência → 400 `check-and-set parameter did not match the current version`
 
 ---
 
-## Transit — `/api/transit` (engine montada em `transit/`)
+## Transit — `/v1/transit` (engine montada em `transit/`)
 
 `ChaveTransit`:
 ```jsonc
@@ -184,16 +185,16 @@ Divergência → 400 `check-and-set parameter did not match the current version`
 
 | Método | Caminho | Corpo | Retorno |
 |---|---|---|---|
-| GET | `/api/transit/chaves` | — | `Resultado<ChaveTransit[]>` |
-| POST | `/api/transit/chaves` | `{ "nome", "tipo" }` — tipo: `aes256-gcm96`, `chacha20-poly1305`, `ed25519`, `ecdsa-p256`, `rsa-2048` | `Resultado<ChaveTransit>` |
-| POST | `/api/transit/chaves/{nome}/rotacionar` | — | `Resultado<ChaveTransit>` |
-| PUT | `/api/transit/chaves/{nome}/versao-minima` | `{ "versaoMinimaDecriptacao": 2 }` | `Resultado<ChaveTransit>` |
-| DELETE | `/api/transit/chaves/{nome}` | — (libera a exclusão e exclui) | `Resultado<Remocao>` |
-| POST | `/api/transit/chaves/{nome}/criptografar` | `{ "textoPlano": "4111 1111 1111 1111" }` | `Resultado<Cifrado>` |
-| POST | `/api/transit/chaves/{nome}/descriptografar` | `{ "textoCifrado": "vault:v1:..." }` | `Resultado<Decifrado>` |
-| POST | `/api/transit/chaves/{nome}/recriptografar` | `{ "textoCifrado": "vault:v1:..." }` (rewrap) | `Resultado<Cifrado>` |
-| POST | `/api/transit/chaves/{nome}/assinar` | `{ "mensagem": "..." }` | `Resultado<Assinatura>` |
-| POST | `/api/transit/chaves/{nome}/verificar` | `{ "mensagem", "assinatura" }` | `Resultado<Verificacao>` |
+| GET | `/v1/transit/chaves` | — | `Resultado<ChaveTransit[]>` |
+| POST | `/v1/transit/chaves` | `{ "nome", "tipo" }` — tipo: `aes256-gcm96`, `chacha20-poly1305`, `ed25519`, `ecdsa-p256`, `rsa-2048` | `Resultado<ChaveTransit>` |
+| POST | `/v1/transit/chaves/{nome}/rotacionar` | — | `Resultado<ChaveTransit>` |
+| PUT | `/v1/transit/chaves/{nome}/versao-minima` | `{ "versaoMinimaDecriptacao": 2 }` | `Resultado<ChaveTransit>` |
+| DELETE | `/v1/transit/chaves/{nome}` | — (libera a exclusão e exclui) | `Resultado<Remocao>` |
+| POST | `/v1/transit/chaves/{nome}/criptografar` | `{ "textoPlano": "4111 1111 1111 1111" }` | `Resultado<Cifrado>` |
+| POST | `/v1/transit/chaves/{nome}/descriptografar` | `{ "textoCifrado": "vault:v1:..." }` | `Resultado<Decifrado>` |
+| POST | `/v1/transit/chaves/{nome}/recriptografar` | `{ "textoCifrado": "vault:v1:..." }` (rewrap) | `Resultado<Cifrado>` |
+| POST | `/v1/transit/chaves/{nome}/assinar` | `{ "mensagem": "..." }` | `Resultado<Assinatura>` |
+| POST | `/v1/transit/chaves/{nome}/verificar` | `{ "mensagem", "assinatura" }` | `Resultado<Verificacao>` |
 
 `nome`: `^[a-z0-9-]{3,40}$`.
 `Cifrado`: `{ "textoCifrado": "vault:v2:...", "versaoChave": 2, "textoPlanoBase64": "NDExMSAx..." }`
@@ -206,7 +207,7 @@ Chaves criadas pelo lab: `lab-pagamentos` (aes256-gcm96) e `lab-assinatura` (ed2
 
 ---
 
-## Database (credenciais dinâmicas) — `/api/database` (engine em `database/`)
+## Database (credenciais dinâmicas) — `/v1/database` (engine em `database/`)
 
 `ConfiguracaoBanco`:
 ```jsonc
@@ -239,20 +240,20 @@ Chaves criadas pelo lab: `lab-pagamentos` (aes256-gcm96) e `lab-assinatura` (ed2
 
 | Método | Caminho | Corpo | Retorno |
 |---|---|---|---|
-| GET | `/api/database/configuracao` | — | `Resultado<ConfiguracaoBanco>` |
-| POST | `/api/database/papeis/{papel}/credenciais` | — (`papel`: `leitura` \| `escrita`) | `Resultado<CredencialBanco>` |
-| GET | `/api/database/leases` | — | `Resultado<Lease[]>` |
-| POST | `/api/database/leases/renovar` | `{ "leaseId", "incrementoSegundos": 300 }` (60–600) | `Resultado<Lease>` |
-| POST | `/api/database/leases/revogar` | `{ "leaseId" }` | `Resultado<Remocao>` |
-| POST | `/api/database/testar` | `{ "usuario", "senha" }` | `Resultado<TesteConexao>` (chamadas com `alvo: "POSTGRES"`) |
-| GET | `/api/database/usuarios` | — (visão do DBA: `pg_roles` com prefixo `v-`) | `Resultado<UsuarioBanco[]>` |
+| GET | `/v1/database/configuracao` | — | `Resultado<ConfiguracaoBanco>` |
+| POST | `/v1/database/papeis/{papel}/credenciais` | — (`papel`: `leitura` \| `escrita`) | `Resultado<CredencialBanco>` |
+| GET | `/v1/database/leases` | — | `Resultado<Lease[]>` |
+| POST | `/v1/database/leases/renovar` | `{ "leaseId", "incrementoSegundos": 300 }` (60–600) | `Resultado<Lease>` |
+| POST | `/v1/database/leases/revogar` | `{ "leaseId" }` | `Resultado<Remocao>` |
+| POST | `/v1/database/testar` | `{ "usuario", "senha" }` | `Resultado<TesteConexao>` (chamadas com `alvo: "POSTGRES"`) |
+| GET | `/v1/database/usuarios` | — (visão do DBA: `pg_roles` com prefixo `v-`) | `Resultado<UsuarioBanco[]>` |
 
 Papéis criados pelo lab: `leitura` (SELECT) e `escrita` (SELECT/INSERT/UPDATE/DELETE), TTL padrão 2 min,
 máximo 10 min.
 
 ---
 
-## PKI — `/api/pki` (engine em `pki/`)
+## PKI — `/v1/pki` (engine em `pki/`)
 
 `AutoridadeCertificadora`: `{ "nomeComum": "OpenBao Lab Root CA", "serial": "17:87:...", "validoDe": "...", "validoAte": "...", "emissor": "CN=OpenBao Lab Root CA", "certificadoPem": "-----BEGIN CERTIFICATE-----..." }`
 
@@ -269,28 +270,28 @@ máximo 10 min.
 
 | Método | Caminho | Corpo | Retorno |
 |---|---|---|---|
-| GET | `/api/pki/ca` | — | `Resultado<AutoridadeCertificadora>` |
-| GET | `/api/pki/papeis` | — | `Resultado<PapelPki[]>` |
-| GET | `/api/pki/certificados` | — (mais recentes primeiro, até 30) | `Resultado<CertificadoResumo[]>` |
-| POST | `/api/pki/certificados` | `{ "papel": "lab-local", "nomeComum": "api.lab.local", "nomesAlternativos": [], "ttl": "1h" }` | `Resultado<Certificado>` |
-| POST | `/api/pki/certificados/revogar` | `{ "serial" }` | `Resultado<Revogacao>` |
+| GET | `/v1/pki/ca` | — | `Resultado<AutoridadeCertificadora>` |
+| GET | `/v1/pki/papeis` | — | `Resultado<PapelPki[]>` |
+| GET | `/v1/pki/certificados` | — (mais recentes primeiro, até 30) | `Resultado<CertificadoResumo[]>` |
+| POST | `/v1/pki/certificados` | `{ "papel": "lab-local", "nomeComum": "api.lab.local", "nomesAlternativos": [], "ttl": "1h" }` | `Resultado<Certificado>` |
+| POST | `/v1/pki/certificados/revogar` | `{ "serial" }` | `Resultado<Revogacao>` |
 
 `ttl`: `^[0-9]+[smh]$`. Domínio fora do papel → 400 `common name google.com not allowed by this role`.
 `Revogacao`: `{ "serial", "revogadoEm": "..." }`.
 
 ---
 
-## Políticas e tokens — `/api/politicas`, `/api/tokens`
+## Políticas e tokens — `/v1/politicas`, `/v1/tokens`
 
 `Politica`: `{ "nome": "lab-leitor-app", "hcl": "path \"secret/data/lab/app/*\" {...}", "embutida": false }`
 (`embutida` = `root` ou `default`, que não podem ser apagadas).
 
 | Método | Caminho | Corpo | Retorno |
 |---|---|---|---|
-| GET | `/api/politicas` | — | `Resultado<string[]>` |
-| GET | `/api/politicas/{nome}` | — | `Resultado<Politica>` |
-| PUT | `/api/politicas/{nome}` | `{ "hcl": "..." }` | `Resultado<Politica>` |
-| DELETE | `/api/politicas/{nome}` | — | `Resultado<Remocao>` |
+| GET | `/v1/politicas` | — | `Resultado<string[]>` |
+| GET | `/v1/politicas/{nome}` | — | `Resultado<Politica>` |
+| PUT | `/v1/politicas/{nome}` | `{ "hcl": "..." }` | `Resultado<Politica>` |
+| DELETE | `/v1/politicas/{nome}` | — | `Resultado<Remocao>` |
 
 `nome` de política: `^[a-z0-9-]{3,40}$`. HCL inválido → 400 com a mensagem do OpenBao.
 
@@ -306,10 +307,10 @@ máximo 10 min.
 
 | Método | Caminho | Corpo | Retorno |
 |---|---|---|---|
-| GET | `/api/tokens` | — (todos os tokens via accessors; root aparece como "root") | `Resultado<TokenResumo[]>` |
-| POST | `/api/tokens` | `{ "politicas": ["lab-leitor-app"], "ttl": "15m", "nomeExibicao": "leitor", "usos": 0 }` | `Resultado<TokenCriado>` |
-| DELETE | `/api/tokens/{accessor}` | — (revoga) | `Resultado<Remocao>` |
-| POST | `/api/tokens/testar` | `{ "token", "operacao": "LER"\|"ESCREVER"\|"LISTAR"\|"EXCLUIR", "caminho": "secret/data/lab/app/config", "corpo": "{...}" \| null }` | `Resultado<TesteAcesso>` |
+| GET | `/v1/tokens` | — (todos os tokens via accessors; root aparece como "root") | `Resultado<TokenResumo[]>` |
+| POST | `/v1/tokens` | `{ "politicas": ["lab-leitor-app"], "ttl": "15m", "nomeExibicao": "leitor", "usos": 0 }` | `Resultado<TokenCriado>` |
+| DELETE | `/v1/tokens/{accessor}` | — (revoga) | `Resultado<Remocao>` |
+| POST | `/v1/tokens/testar` | `{ "token", "operacao": "LER"\|"ESCREVER"\|"LISTAR"\|"EXCLUIR", "caminho": "secret/data/lab/app/config", "corpo": "{...}" \| null }` | `Resultado<TesteAcesso>` |
 
 `tokens/testar` NUNCA devolve 403 do OpenBao como erro: devolve 200 com `permitido=false`. O `caminho`
 aqui é o caminho completo da API (com `data/` no KV v2). `ttl`: `^[0-9]+[smh]$`. `usos`: 0 = ilimitado.
@@ -318,7 +319,7 @@ Políticas criadas pelo lab: `lab-leitor-app`, `lab-app-pagamentos`, `lab-admin-
 
 ---
 
-## AppRole e response wrapping — `/api/approle`
+## AppRole e response wrapping — `/v1/approle`
 
 `PapelAppRole`: `{ "nome": "app-pagamentos", "roleId": "19d65fdd-...", "politicas": ["lab-app-pagamentos"], "ttlTokenSegundos": 300, "ttlMaximoTokenSegundos": 900, "ttlSecretIdSegundos": 600, "usosSecretId": 1 }`
 
@@ -334,20 +335,20 @@ Políticas criadas pelo lab: `lab-leitor-app`, `lab-app-pagamentos`, `lab-admin-
 
 | Método | Caminho | Corpo | Retorno |
 |---|---|---|---|
-| GET | `/api/approle/papeis` | — | `Resultado<PapelAppRole[]>` |
-| POST | `/api/approle/papeis/{nome}/secret-id` | `{ "embrulhar": true, "ttlEmbrulho": "60s" }` | `Resultado<SecretIdGerado>` |
-| POST | `/api/approle/embrulho/consultar` | `{ "token" }` (sys/wrapping/lookup) | `Resultado<Embrulho>` |
-| POST | `/api/approle/embrulho/abrir` | `{ "token" }` (sys/wrapping/unwrap — só funciona UMA vez) | `Resultado<SecretIdGerado>` |
-| POST | `/api/approle/login` | `{ "roleId", "secretId" }` | `Resultado<Login>` |
+| GET | `/v1/approle/papeis` | — | `Resultado<PapelAppRole[]>` |
+| POST | `/v1/approle/papeis/{nome}/secret-id` | `{ "embrulhar": true, "ttlEmbrulho": "60s" }` | `Resultado<SecretIdGerado>` |
+| POST | `/v1/approle/embrulho/consultar` | `{ "token" }` (sys/wrapping/lookup) | `Resultado<Embrulho>` |
+| POST | `/v1/approle/embrulho/abrir` | `{ "token" }` (sys/wrapping/unwrap — só funciona UMA vez) | `Resultado<SecretIdGerado>` |
+| POST | `/v1/approle/login` | `{ "roleId", "secretId" }` | `Resultado<Login>` |
 
-Depois do login, o frontend usa `POST /api/tokens/testar` com o token obtido (ex.: `LER
+Depois do login, o frontend usa `POST /v1/tokens/testar` com o token obtido (ex.: `LER
 secret/data/lab/app/config`, `ESCREVER transit/encrypt/lab-pagamentos`).
 Segundo `abrir` do mesmo token → 400 `wrapping token is not valid or does not exist`.
 Segundo login com o mesmo secret_id (usos = 1) → 400 `invalid role or secret ID`.
 
 ---
 
-## Auditoria — `/api/auditoria`
+## Auditoria — `/v1/auditoria`
 
 `EventoAuditoria`:
 ```jsonc
@@ -358,17 +359,17 @@ Segundo login com o mesmo secret_id (usos = 1) → 400 `invalid role or secret I
 
 | Método | Caminho | Corpo / query | Retorno |
 |---|---|---|---|
-| GET | `/api/auditoria/eventos?limite=40&filtro=secret` | `limite` 1–200 (padrão 40); `filtro` opcional (trecho do caminho) | `Resultado<EventoAuditoria[]>` (só entradas `response`, mais recentes primeiro) |
-| POST | `/api/auditoria/hash` | `{ "valor": "123" }` | `Resultado<HashAuditoria>` |
+| GET | `/v1/auditoria/eventos?limite=40&filtro=secret` | `limite` 1–200 (padrão 40); `filtro` opcional (trecho do caminho) | `Resultado<EventoAuditoria[]>` (só entradas `response`, mais recentes primeiro) |
+| POST | `/v1/auditoria/hash` | `{ "valor": "123" }` | `Resultado<HashAuditoria>` |
 
 `HashAuditoria`: `{ "valor": "123", "hmac": "hmac-sha256:f2f4...", "ocorrencias": 2 }` (quantas linhas do
 log contêm esse HMAC).
 
 ---
 
-## Console — `/api/console`
+## Console — `/v1/console`
 
-`POST /api/console` com `{ "metodo": "GET"|"POST"|"PUT"|"DELETE"|"LIST", "caminho": "sys/mounts", "corpo": "{...}" | null, "token": null }`
+`POST /v1/console` com `{ "metodo": "GET"|"POST"|"PUT"|"DELETE"|"LIST", "caminho": "sys/mounts", "corpo": "{...}" | null, "token": null }`
 → `Resultado<Console>`: `{ "status": 200, "resposta": { /* JSON do OpenBao */ }, "erro": null }`.
 
 - Sem `token` usa o token raiz. Com `token`, a chamada sai com ele (bom para testar políticas).

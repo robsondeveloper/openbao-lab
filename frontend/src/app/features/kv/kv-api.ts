@@ -13,7 +13,7 @@ export type AcaoVersao = 'excluir' | 'restaurar' | 'destruir';
 @Service()
 export class KvApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/kv';
+  private readonly base = '/v1/kv';
 
   segredos() {
     return this.http.get<Resultado<SegredoResumo[]>>(`${this.base}/segredos`);

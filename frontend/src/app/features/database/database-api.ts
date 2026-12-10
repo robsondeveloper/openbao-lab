@@ -13,7 +13,7 @@ import {
 @Service()
 export class DatabaseApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/database';
+  private readonly base = '/v1/database';
 
   configuracao() {
     return this.http.get<Resultado<ConfiguracaoBanco>>(`${this.base}/configuracao`);

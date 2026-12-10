@@ -11,7 +11,7 @@ import {
 @Service()
 export class AppRoleApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/approle';
+  private readonly base = '/v1/approle';
 
   papeis() {
     return this.http.get<Resultado<PapelAppRole[]>>(`${this.base}/papeis`);

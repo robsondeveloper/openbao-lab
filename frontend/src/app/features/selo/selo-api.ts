@@ -5,7 +5,7 @@ import { Resultado, Selo } from '../../core/api/modelos';
 @Service()
 export class SeloApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/selo';
+  private readonly base = '/v1/selo';
 
   selo() {
     return this.http.get<Resultado<Selo>>(this.base);

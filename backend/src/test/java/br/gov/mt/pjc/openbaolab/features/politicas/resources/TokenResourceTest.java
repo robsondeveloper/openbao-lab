@@ -21,7 +21,7 @@ class TokenResourceTest {
     void deveCriarTestarERevogarTokenComPolitica() {
         String token = given().contentType(ContentType.JSON).body("""
                 {"politicas": ["lab-leitor-app"], "ttl": "5m", "nomeExibicao": "teste-leitor", "usos": 0}
-                """).when().post("/api/tokens").then()
+                """).when().post("/v1/tokens").then()
                 .statusCode(200)
                 .body("dados.token", startsWith("s."))
                 .body("dados.politicas", hasItems("default", "lab-leitor-app"))
@@ -31,11 +31,11 @@ class TokenResourceTest {
         // No terminal o token aparece mascarado
         given().contentType(ContentType.JSON).body("""
                 {"politicas": ["default"], "ttl": "1m", "nomeExibicao": "teste-mascara", "usos": 1}
-                """).when().post("/api/tokens").then()
+                """).when().post("/v1/tokens").then()
                 .statusCode(200)
                 .body("chamadas[0].resposta", containsString("••••"))
                 .body("chamadas[0].resposta", not(containsString(token)));
-        String accessor = given().when().get("/api/tokens").then()
+        String accessor = given().when().get("/v1/tokens").then()
                 .statusCode(200)
                 .body("dados.nomeExibicao", hasItem("token-teste-leitor"))
                 .extract().path("dados.find { it.nomeExibicao == 'token-teste-leitor' }.accessor");
@@ -59,31 +59,31 @@ class TokenResourceTest {
 
         given().contentType(ContentType.JSON).body("""
                 {"token": "s.qualquer", "operacao": "ESCREVER", "caminho": "transit/encrypt/x", "corpo": "[1, 2]"}
-                """).when().post("/api/tokens/testar").then().statusCode(400);
+                """).when().post("/v1/tokens/testar").then().statusCode(400);
 
-        given().when().delete("/api/tokens/" + accessor).then().statusCode(200).body("dados.removido", equalTo(true));
+        given().when().delete("/v1/tokens/" + accessor).then().statusCode(200).body("dados.removido", equalTo(true));
         testar(token, "LER", "secret/data/lab/app/config").body("dados.permitido", equalTo(false));
     }
 
     @Test
     void deveProtegerOTokenRaizDoLab() {
-        String raiz = given().when().get("/api/tokens").then()
+        String raiz = given().when().get("/v1/tokens").then()
                 .statusCode(200)
                 .extract().path("dados.find { it.nomeExibicao == 'root' }.accessor");
-        given().when().delete("/api/tokens/" + raiz).then()
+        given().when().delete("/v1/tokens/" + raiz).then()
                 .statusCode(400)
                 .body("mensagem", containsString("token raiz"));
         given().contentType(ContentType.JSON).body("""
                 {"politicas": [], "ttl": "5m", "nomeExibicao": "x", "usos": 0}
-                """).when().post("/api/tokens").then().statusCode(400);
+                """).when().post("/v1/tokens").then().statusCode(400);
         given().contentType(ContentType.JSON).body("""
                 {"politicas": ["default"], "ttl": "5 minutos", "nomeExibicao": "x", "usos": 0}
-                """).when().post("/api/tokens").then().statusCode(400);
+                """).when().post("/v1/tokens").then().statusCode(400);
     }
 
     private static ValidatableResponse testar(String token, String operacao, String caminho) {
         return given().contentType(ContentType.JSON)
                 .body("{\"token\": \"" + token + "\", \"operacao\": \"" + operacao + "\", \"caminho\": \"" + caminho + "\", \"corpo\": \"{}\"}")
-                .when().post("/api/tokens/testar").then().statusCode(200);
+                .when().post("/v1/tokens/testar").then().statusCode(200);
     }
 }

@@ -14,6 +14,6 @@ export class ConsoleApi {
   private readonly http = inject(HttpClient);
 
   executar(pedido: PedidoConsole) {
-    return this.http.post<Resultado<Console>>('/api/console', pedido);
+    return this.http.post<Resultado<Console>>('/v1/console', pedido);
   }
 }

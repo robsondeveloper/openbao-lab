@@ -18,7 +18,7 @@ class AppRoleResourceTest {
 
     @Test
     void deveFazerLoginComSecretIdDeUsoUnico() {
-        String roleId = given().when().get("/api/approle/papeis").then()
+        String roleId = given().when().get("/v1/approle/papeis").then()
                 .statusCode(200)
                 .body("dados[0].nome", equalTo("app-pagamentos"))
                 .body("dados[0].politicas", hasItem("lab-app-pagamentos"))
@@ -64,17 +64,17 @@ class AppRoleResourceTest {
 
     private static ValidatableResponse gerar(String corpo) {
         return given().contentType(ContentType.JSON).body(corpo)
-                .when().post("/api/approle/papeis/app-pagamentos/secret-id").then().statusCode(200);
+                .when().post("/v1/approle/papeis/app-pagamentos/secret-id").then().statusCode(200);
     }
 
     private static ValidatableResponse login(String roleId, String secretId) {
         return given().contentType(ContentType.JSON)
                 .body("{\"roleId\": \"" + roleId + "\", \"secretId\": \"" + secretId + "\"}")
-                .when().post("/api/approle/login").then();
+                .when().post("/v1/approle/login").then();
     }
 
     private static ValidatableResponse token(String acao, String token) {
         return given().contentType(ContentType.JSON).body("{\"token\": \"" + token + "\"}")
-                .when().post("/api/approle/embrulho/" + acao).then();
+                .when().post("/v1/approle/embrulho/" + acao).then();
     }
 }

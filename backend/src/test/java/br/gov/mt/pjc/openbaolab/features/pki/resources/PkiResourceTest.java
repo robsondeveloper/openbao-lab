@@ -18,18 +18,18 @@ class PkiResourceTest {
 
     @Test
     void deveEmitirListarERevogarCertificados() {
-        given().when().get("/api/pki/ca").then()
+        given().when().get("/v1/pki/ca").then()
                 .statusCode(200)
                 .body("dados.nomeComum", equalTo("OpenBao Lab Root CA"))
                 .body("dados.certificadoPem", startsWith("-----BEGIN CERTIFICATE-----"));
-        given().when().get("/api/pki/papeis").then()
+        given().when().get("/v1/pki/papeis").then()
                 .statusCode(200)
                 .body("dados[0].nome", equalTo("lab-local"))
                 .body("dados[0].dominiosPermitidos", hasItem("lab.local"));
 
         String serial = given().contentType(ContentType.JSON).body("""
                 {"papel": "lab-local", "nomeComum": "teste.lab.local", "nomesAlternativos": ["www.teste.lab.local"], "ttl": "10m"}
-                """).when().post("/api/pki/certificados").then()
+                """).when().post("/v1/pki/certificados").then()
                 .statusCode(200)
                 .body("dados.nomeComum", equalTo("teste.lab.local"))
                 .body("dados.nomesAlternativos", hasItems("teste.lab.local", "www.teste.lab.local"))
@@ -40,22 +40,22 @@ class PkiResourceTest {
 
         given().contentType(ContentType.JSON).body("""
                 {"papel": "lab-local", "nomeComum": "google.com", "ttl": "10m"}
-                """).when().post("/api/pki/certificados").then()
+                """).when().post("/v1/pki/certificados").then()
                 .statusCode(400)
                 .body("mensagem", containsString("not allowed by this role"));
 
         given().contentType(ContentType.JSON).body("{\"serial\": \"" + serial + "\"}")
-                .when().post("/api/pki/certificados/revogar").then()
+                .when().post("/v1/pki/certificados/revogar").then()
                 .statusCode(200)
                 .body("dados.revogadoEm", notNullValue());
 
-        given().when().get("/api/pki/certificados").then()
+        given().when().get("/v1/pki/certificados").then()
                 .statusCode(200)
                 .body("dados.find { it.serial == '" + serial + "' }.revogado", equalTo(true))
                 .body("dados.find { it.autoridade }.nomeComum", equalTo("OpenBao Lab Root CA"));
 
         given().contentType(ContentType.JSON).body("""
                 {"papel": "lab-local", "nomeComum": "x.lab.local", "ttl": "1 dia"}
-                """).when().post("/api/pki/certificados").then().statusCode(400);
+                """).when().post("/v1/pki/certificados").then().statusCode(400);
     }
 }

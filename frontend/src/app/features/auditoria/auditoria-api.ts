@@ -6,7 +6,7 @@ import { SILENCIOSO } from '../../core/terminal/terminal-interceptor';
 @Service()
 export class AuditoriaApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/auditoria';
+  private readonly base = '/v1/auditoria';
 
   /** @param silencioso true para a atualização automática (não polui o terminal). */
   eventos(limite: number, filtro: string, silencioso = false) {

@@ -19,7 +19,7 @@ export interface PedidoCertificado {
 @Service()
 export class PkiApi {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/pki';
+  private readonly base = '/v1/pki';
 
   ca() {
     return this.http.get<Resultado<AutoridadeCertificadora>>(`${this.base}/ca`);

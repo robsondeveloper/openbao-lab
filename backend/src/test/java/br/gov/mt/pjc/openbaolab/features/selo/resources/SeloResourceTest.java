@@ -18,9 +18,9 @@ class SeloResourceTest {
 
     @AfterEach
     void garantirDeslacrado() {
-        List<String> chaves = given().when().get("/api/selo").then().statusCode(200).extract().path("dados.chaves.chave");
+        List<String> chaves = given().when().get("/v1/selo").then().statusCode(200).extract().path("dados.chaves.chave");
         for (String chave : chaves) {
-            boolean selado = given().when().get("/api/selo").then().extract().path("dados.selado");
+            boolean selado = given().when().get("/v1/selo").then().extract().path("dados.selado");
             if (!selado) {
                 return;
             }
@@ -30,29 +30,29 @@ class SeloResourceTest {
 
     @Test
     void deveSelarEDeslacrarComTresDasCincoPartes() {
-        List<String> chaves = given().when().get("/api/selo").then()
+        List<String> chaves = given().when().get("/v1/selo").then()
                 .statusCode(200)
                 .body("dados.selado", equalTo(false))
                 .body("dados.chaves", hasSize(5))
                 .extract().path("dados.chaves.chave");
 
-        given().contentType(ContentType.JSON).when().post("/api/selo/selar").then()
+        given().contentType(ContentType.JSON).when().post("/v1/selo/selar").then()
                 .statusCode(200)
                 .body("dados.selado", equalTo(true))
                 .body("chamadas[0].cli", equalTo("bao operator seal"));
 
         // Selado, nada funciona: o lab devolve 503 com orientação
-        given().when().get("/api/kv/segredos").then()
+        given().when().get("/v1/kv/segredos").then()
                 .statusCode(503)
                 .body("mensagem", startsWith("O OpenBao está selado"));
-        given().when().get("/api/sistema/saude").then().statusCode(200).body("dados.estado", equalTo("SELADO"));
+        given().when().get("/v1/sistema/saude").then().statusCode(200).body("dados.estado", equalTo("SELADO"));
 
         deslacrar(chaves.get(0)).body("dados.progresso", equalTo(1)).body("dados.selado", equalTo(true));
-        given().contentType(ContentType.JSON).when().post("/api/selo/reiniciar").then().statusCode(200).body("dados.progresso", equalTo(0));
+        given().contentType(ContentType.JSON).when().post("/v1/selo/reiniciar").then().statusCode(200).body("dados.progresso", equalTo(0));
 
         given().contentType(ContentType.JSON).body("""
                 {"chave": "aW52YWxpZGE="}
-                """).when().post("/api/selo/deslacrar").then().statusCode(400);
+                """).when().post("/v1/selo/deslacrar").then().statusCode(400);
 
         deslacrar(chaves.get(1)).body("dados.progresso", equalTo(1));
         deslacrar(chaves.get(3)).body("dados.progresso", equalTo(2));
@@ -61,15 +61,15 @@ class SeloResourceTest {
                 .body("chamadas[0].identidade", equalTo("sem token"))
                 .body("chamadas[0].cli", startsWith("bao operator unseal"));
 
-        given().when().get("/api/kv/segredos").then().statusCode(200);
+        given().when().get("/v1/kv/segredos").then().statusCode(200);
 
         given().contentType(ContentType.JSON).body("""
                 {"chave": ""}
-                """).when().post("/api/selo/deslacrar").then().statusCode(400);
+                """).when().post("/v1/selo/deslacrar").then().statusCode(400);
     }
 
     private static ValidatableResponse deslacrar(String chave) {
         return given().contentType(ContentType.JSON).body("{\"chave\": \"" + chave + "\"}")
-                .when().post("/api/selo/deslacrar").then().statusCode(200);
+                .when().post("/v1/selo/deslacrar").then().statusCode(200);
     }
 }
