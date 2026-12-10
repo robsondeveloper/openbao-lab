@@ -1,0 +1,158 @@
+.duas-colunas {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.arvore {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.arvore__item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-left: 3px solid transparent;
+  border-radius: var(--raio);
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--superficie-2);
+  }
+}
+
+.arvore__item--ativo {
+  border-left-color: var(--cor-tipo);
+  background: color-mix(in srgb, var(--cor-tipo) 8%, white);
+}
+
+.arvore__caminho {
+  font-family: var(--fonte-mono);
+  font-size: 0.86rem;
+  word-break: break-all;
+}
+
+.arvore__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--tinta-3);
+}
+
+.editor {
+  display: grid;
+  gap: 10px;
+}
+
+.pares-editor {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+
+  legend {
+    padding: 0 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--tinta-2);
+  }
+
+  > .botao {
+    justify-self: start;
+  }
+}
+
+.par {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) auto minmax(0, 1.2fr) auto;
+  gap: 6px;
+  align-items: center;
+  font-family: var(--fonte-mono);
+}
+
+[aria-live]:empty {
+  display: none;
+}
+
+.seletor-versao {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 8px;
+
+  select {
+    width: auto;
+  }
+}
+
+.valor {
+  font-family: var(--fonte-mono);
+  word-break: break-all;
+}
+
+.subtitulo {
+  font-size: 0.92rem;
+  font-weight: 650;
+  margin: 16px 0 8px;
+}
+
+.versoes {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+
+  li {
+    display: grid;
+    grid-template-columns: 44px auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    font-size: 0.86rem;
+
+    &[data-estado='DESTRUIDA'] {
+      border-style: dashed;
+      background: var(--superficie-2);
+    }
+
+    @media (max-width: 560px) {
+      grid-template-columns: 44px auto minmax(0, 1fr);
+
+      .acoes {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+}
+
+.versoes__numero {
+  font-family: var(--fonte-display);
+  font-weight: 800;
+  color: var(--cor-tipo);
+}
+
+.versoes__data {
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  color: var(--tinta-3);
+}
+
+.acoes--rodape {
+  margin-top: 14px;
+}

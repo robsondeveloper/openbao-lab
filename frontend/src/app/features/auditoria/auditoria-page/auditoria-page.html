@@ -1,0 +1,171 @@
+<app-pagina-cabecalho tipo="audit" caminho="audit: arquivo/" titulo="Auditoria">
+  <p>
+    O OpenBao registra <strong>cada pedido e cada resposta</strong> num dispositivo de auditoria
+    antes de responder: se o log falhar, o pedido falha. É a resposta para “quem leu este segredo,
+    quando e de onde?”. Os valores sensíveis não vão em texto: viram <strong>HMAC</strong>.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Ligue a atualização automática e, em outra aba, leia um segredo na página KV.</li>
+        <li>Abra o evento e procure o campo <code>data</code> da resposta: os valores aparecem como <code>hmac-sha256:…</code>.</li>
+        <li>Calcule o HMAC de <code>S3nh&#64;-de-exemplo</code> abaixo e veja em quantas linhas ele aparece.</li>
+        <li>Filtre por <code>approle</code> depois de fazer um login AppRole.</li>
+      </ol>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-eventos">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-eventos">Eventos recentes <span class="fraco mono">audit.log</span></h2>
+        <label class="campo-check">
+          <input type="checkbox" [checked]="automatico()" (change)="alternarAutomatico($event)" />
+          <span>Atualizar a cada 3 s</span>
+        </label>
+      </div>
+      <form class="formulario" (submit)="aplicar($event)" novalidate>
+        <label class="campo campo--largo">
+          <span>Filtro (trecho do caminho)</span>
+          <input type="search" placeholder="secret, transit, approle…" autocomplete="off" [formField]="filtrosForm.filtro" />
+        </label>
+        <label class="campo campo--curto">
+          <span>Limite</span>
+          <select [formField]="filtrosForm.limite">
+            @for (l of limites; track l) {
+              <option [value]="l">{{ l }}</option>
+            }
+          </select>
+        </label>
+        <button type="submit" class="botao botao--tipo" [disabled]="carregando()">{{ carregando() ? 'Lendo…' : 'Atualizar' }}</button>
+      </form>
+
+      @if (erro(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+
+      @if (eventos(); as lista) {
+        <p class="painel__nota resumo">
+          {{ lista.length }} {{ lista.length === 1 ? 'resposta' : 'respostas' }}, mais recentes primeiro
+          @if (atualizadoEm(); as t) {
+            · lido às {{ t | date: 'HH:mm:ss' }}
+          }
+        </p>
+        @if (lista.length) {
+          <ul class="eventos">
+            @for (ev of lista; track $index) {
+              <li>
+                <details>
+                  <summary>
+                    <span class="eventos__hora mono">{{ ev.hora | date: 'HH:mm:ss' }}</span>
+                    <span class="eventos__op" [attr.data-classe]="classeOperacao(ev.operacao)">{{ ev.operacao }}</span>
+                    <code class="eventos__caminho">{{ ev.caminho || '—' }}</code>
+                    <span class="eventos__quem">{{ ev.identidade || '—' }}</span>
+                    @if (ev.erro) {
+                      <span class="badge badge--perigo">erro</span>
+                    }
+                  </summary>
+                  <dl class="pares">
+                    <dt>tipo</dt>
+                    <dd>{{ ev.tipo }}</dd>
+                    <dt>políticas</dt>
+                    <dd>{{ ev.politicas.join(', ') || '—' }}</dd>
+                    <dt>origem</dt>
+                    <dd><code>{{ ev.enderecoRemoto || '—' }}</code></dd>
+                    <dt>token</dt>
+                    <dd><code class="chave">{{ ev.tokenHmac || '—' }}</code></dd>
+                    @if (ev.erro) {
+                      <dt>erro</dt>
+                      <dd class="texto-erro">{{ ev.erro }}</dd>
+                    }
+                  </dl>
+                  <pre class="bloco-codigo">{{ ev.json }}</pre>
+                </details>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="vazio">Nenhum evento com esse filtro.</p>
+        }
+      } @else if (!erro()) {
+        <p class="vazio">Lendo o arquivo de auditoria…</p>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-hash">
+      <h2 class="painel__titulo" id="titulo-hash">Procurar um valor no log</h2>
+      <p class="painel__nota">
+        O log não tem o valor, mas o OpenBao calcula o mesmo HMAC para você comparar
+        (<code>sys/audit-hash</code>). Assim dá para investigar um vazamento sem o log virar um.
+      </p>
+      <form class="formulario" (submit)="calcularHash($event)" novalidate>
+        <label class="campo campo--largo">
+          <span>Valor</span>
+          <input type="text" autocomplete="off" [formField]="hashForm.valor" />
+        </label>
+        <button type="submit" class="botao botao--tipo">audit-hash</button>
+      </form>
+      @if (hashForm.valor().touched()) {
+        @for (problema of hashForm.valor().errors(); track problema.kind) {
+          <p class="erro-campo">{{ problema.message }}</p>
+        }
+      }
+      <div aria-live="polite">
+        @if (erroHash(); as mensagem) {
+          <p class="erro-msg" role="alert">{{ mensagem }}</p>
+        }
+        @if (hash(); as h) {
+          <dl class="pares resultado-hash">
+            <dt>valor</dt>
+            <dd><code>{{ h.valor }}</code></dd>
+            <dt>HMAC</dt>
+            <dd><code class="chave">{{ h.hmac }}</code></dd>
+            <dt>ocorrências</dt>
+            <dd>
+              <span class="badge" [class.badge--alerta]="h.ocorrencias > 0">
+                {{ h.ocorrencias }} {{ h.ocorrencias === 1 ? 'linha do log' : 'linhas do log' }}
+              </span>
+            </dd>
+          </dl>
+        }
+      </div>
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-audit">
+    <h2 id="conceito-audit">Conceito</h2>
+
+    <h3>Auditoria obrigatória</h3>
+    <p>
+      Com pelo menos um dispositivo ativo, o OpenBao só responde depois de gravar o evento. Se todos
+      os dispositivos falharem (disco cheio, por exemplo), ele <strong>recusa</strong> o pedido:
+      prefere parar a operar sem registro.
+    </p>
+
+    <h3>Configuração declarativa</h3>
+    <p>
+      Desde a 2.3 o OpenBao não aceita habilitar auditoria pela API (seria um jeito de gravar
+      arquivos em qualquer lugar do servidor). O dispositivo deste lab está no arquivo de
+      configuração:
+    </p>
+    <pre class="bloco-codigo">{{ estrofe }}</pre>
+
+    <h3>HMAC em vez de texto</h3>
+    <p>
+      Tokens, senhas e valores de segredos são gravados como <code>hmac-sha256:…</code>, com uma
+      chave que só o OpenBao conhece. Os caminhos ficam em claro — por isso não ponha dados
+      sensíveis no <em>nome</em> de um segredo.
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      Em produção, mantenha pelo menos dois dispositivos (arquivo e syslog/socket, por exemplo) e
+      envie os eventos para fora da máquina do OpenBao: um atacante com acesso ao servidor não deve
+      conseguir apagar o próprio rastro.
+    </div>
+  </aside>
+</div>

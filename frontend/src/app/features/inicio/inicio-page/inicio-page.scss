@@ -1,0 +1,136 @@
+.acoes--rodape {
+  margin-top: 16px;
+}
+
+[aria-live] {
+  margin-top: 10px;
+}
+
+.aviso-msg {
+  margin-top: 12px;
+}
+
+.estado-selado {
+  color: var(--alerta);
+}
+
+.pequeno {
+  font-size: 0.82rem !important;
+  word-break: break-all;
+}
+
+.tres-colunas {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.subtitulo {
+  font-size: 0.86rem;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+
+.montagens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+  }
+}
+
+.passos-preparacao ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+  color: var(--tinta);
+}
+
+.credenciais {
+  margin-top: 12px;
+  margin-bottom: 10px;
+}
+
+.linha-token {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.roteiro {
+  list-style: none;
+  counter-reset: passo;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+
+  li {
+    counter-increment: passo;
+  }
+
+  a {
+    position: relative;
+    display: grid;
+    gap: 5px;
+    height: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--linha);
+    border-top: 3px solid var(--cor-tipo);
+    border-radius: var(--raio);
+    text-decoration: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    &::after {
+      content: counter(passo);
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      font-family: var(--fonte-display);
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: color-mix(in srgb, var(--cor-tipo) 40%, white);
+    }
+
+    &:hover {
+      border-color: var(--cor-tipo);
+      box-shadow: var(--sombra);
+    }
+  }
+
+  strong {
+    font-family: var(--fonte-display);
+    font-size: 1rem;
+  }
+}
+
+.roteiro__topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  code {
+    font-size: 0.76rem;
+    color: var(--cor-tipo);
+  }
+}
+
+.roteiro__texto {
+  font-size: 0.86rem;
+  color: var(--tinta-2);
+}

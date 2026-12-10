@@ -1,0 +1,154 @@
+.mensagens:empty {
+  display: none;
+}
+
+.editor-politicas {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+
+  @media (max-width: 720px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lista-politicas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.lista-politicas__item {
+  width: 100%;
+  padding: 6px 10px;
+  text-align: left;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: var(--raio);
+  background: transparent;
+  font-family: var(--fonte-mono);
+  font-size: 0.84rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--superficie-2);
+  }
+}
+
+.lista-politicas__item--ativa {
+  border-left-color: var(--cor-tipo);
+  background: color-mix(in srgb, var(--cor-tipo) 8%, white);
+  font-weight: 700;
+}
+
+.lista-politicas__item--modelo {
+  font-family: var(--fonte-texto);
+  color: var(--tinta-2);
+}
+
+.modelos__titulo {
+  margin: 14px 0 4px;
+  padding-left: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tinta-3);
+}
+
+.editor {
+  display: grid;
+  gap: 10px;
+}
+
+.politicas-check {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+
+  legend {
+    padding: 0 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--tinta-2);
+  }
+}
+
+.token-novo {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--raio);
+  border: 1px solid color-mix(in srgb, var(--cor-tipo) 40%, white);
+  background: color-mix(in srgb, var(--cor-tipo) 5%, white);
+}
+
+.linha-copia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.tokens-topo {
+  margin-top: 18px;
+}
+
+.subtitulo {
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.pequeno {
+  font-size: 0.78rem;
+}
+
+.linha-destaque td {
+  background: color-mix(in srgb, var(--cor-tipo) 6%, white);
+}
+
+.exemplos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.veredito {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--raio);
+  border-left: 4px solid var(--perigo);
+  background: var(--perigo-fundo);
+
+  &[data-permitido='true'] {
+    border-left-color: var(--ok);
+    background: var(--ok-fundo);
+  }
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  pre {
+    margin-top: 6px;
+    max-height: 260px;
+    overflow: auto;
+  }
+}
+
+.veredito__titulo {
+  font-weight: 700;
+}

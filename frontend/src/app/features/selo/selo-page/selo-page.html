@@ -1,0 +1,190 @@
+<app-pagina-cabecalho tipo="sys" caminho="sys/seal" titulo="Selo e deslacre">
+  <p>
+    O OpenBao guarda tudo cifrado. A chave que abre o cofre foi dividida em
+    <strong>5 partes</strong> no momento da inicialização, e quaisquer <strong>3</strong> delas
+    reconstroem a chave. Sem elas, nem o próprio servidor consegue ler os dados que tem em disco.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Clique em <em>Selar o cofre</em> e confirme. O badge lateral fica “selado”.</li>
+        <li>Abra qualquer outra página: as chamadas devolvem 503.</li>
+        <li>Volte e entregue as partes uma a uma (guardiões 2, 4 e 5, por exemplo). Veja o progresso.</li>
+        <li>Na terceira parte o cofre abre. Repare: a ordem e quais partes não importam.</li>
+      </ol>
+    </div>
+
+    <section class="painel estado" aria-labelledby="titulo-estado" aria-live="polite">
+      <h2 class="painel__titulo" id="titulo-estado">Estado do cofre</h2>
+      @if (selo(); as s) {
+        <div class="estado__placar" [attr.data-selado]="s.selado">
+          <span class="estado__icone" aria-hidden="true">{{ s.selado ? '🔒' : '🔓' }}</span>
+          <div>
+            <p class="estado__nome">{{ s.selado ? 'SELADO' : 'DESLACRADO' }}</p>
+            <p class="estado__texto">
+              @if (!s.inicializado) {
+                Ainda não inicializado.
+              } @else if (s.selado) {
+                {{ s.progresso }} de {{ s.limite }} partes recebidas ({{ s.totalChaves }} existem).
+              } @else {
+                O cofre está aberto e atendendo requisições.
+              }
+            </p>
+          </div>
+        </div>
+
+        @if (s.selado) {
+          <div class="vagas" role="img" [attr.aria-label]="s.progresso + ' de ' + s.limite + ' partes recebidas'">
+            @for (preenchida of vagas(); track $index) {
+              <span class="vaga" [class.vaga--cheia]="preenchida">{{ $index + 1 }}</span>
+            }
+          </div>
+          @if (s.nonce) {
+            <p class="painel__nota">Rodada de deslacre <code>{{ s.nonce }}</code></p>
+          }
+        }
+
+        <div class="acoes">
+          @if (!s.selado) {
+            @if (confirmandoSelar()) {
+              <button type="button" class="botao botao--perigo-cheio" (click)="selar()" [disabled]="ocupado()">
+                Confirmar: selar agora
+              </button>
+              <button type="button" class="botao botao--fantasma" (click)="confirmandoSelar.set(false)">
+                Cancelar
+              </button>
+            } @else {
+              <button type="button" class="botao botao--perigo" (click)="selar()" [disabled]="ocupado()">
+                Selar o cofre
+              </button>
+            }
+          } @else {
+            <button type="button" class="botao botao--primario" (click)="automatico()" [disabled]="ocupado()">
+              Usar 3 partes automaticamente
+            </button>
+            <button type="button" class="botao" (click)="reiniciar()" [disabled]="ocupado() || s.progresso === 0">
+              Reiniciar progresso
+            </button>
+          }
+          <button type="button" class="botao botao--fantasma" (click)="carregar()">Atualizar</button>
+        </div>
+        @if (confirmandoSelar()) {
+          <p class="aviso-msg">
+            Ao selar, o OpenBao apaga a chave da memória: toda chamada (KV, Transit, Database…) passa a
+            responder <strong>503</strong> até que 3 partes sejam entregues de novo.
+          </p>
+        }
+      } @else if (!erro()) {
+        <p class="vazio">Lendo sys/seal-status…</p>
+      }
+
+      @if (erro(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+      @if (aviso(); as texto) {
+        <p class="ok-msg">{{ texto }}</p>
+      }
+    </section>
+
+    @if (selo(); as s) {
+      <section class="painel" aria-labelledby="titulo-guardioes">
+        <div class="painel__topo">
+          <h2 class="painel__titulo" id="titulo-guardioes">Os 5 guardiões</h2>
+          <span class="painel__nota">Na vida real, cada parte fica com uma pessoa diferente.</span>
+        </div>
+        <ul class="guardioes">
+          @for (chave of s.chaves; track chave.indice) {
+            <li class="guardiao" [class.guardiao--enviada]="enviadas().has(chave.indice)">
+              <span class="guardiao__nome">Guardião {{ chave.indice }}</span>
+              <code class="guardiao__chave" [attr.aria-label]="'Parte ' + chave.indice + ' mascarada'">{{ mascarar(chave.chave, 6) }}</code>
+              @if (enviadas().has(chave.indice)) {
+                <span class="badge badge--ok">entregue</span>
+              } @else {
+                <button
+                  type="button"
+                  class="botao botao--mini"
+                  (click)="enviar(chave)"
+                  [disabled]="!s.selado || ocupado()"
+                >
+                  Enviar esta parte
+                </button>
+              }
+            </li>
+          }
+        </ul>
+
+        <form class="formulario manual" (submit)="enviarManual($event)" novalidate>
+          <label class="campo campo--largo">
+            <span>Ou cole uma parte manualmente</span>
+            <input
+              type="text"
+              autocomplete="off"
+              placeholder="base64 da parte"
+              [formField]="manualForm.chave"
+              [attr.aria-invalid]="manualForm.chave().touched() && manualForm.chave().invalid()"
+            />
+          </label>
+          <button type="submit" class="botao" [disabled]="!s.selado || ocupado()">Enviar</button>
+        </form>
+        @if (manualForm.chave().touched()) {
+          @for (problema of manualForm.chave().errors(); track problema.kind) {
+            <p class="erro-campo">{{ problema.message }}</p>
+          }
+        }
+        <p class="painel__nota">Tente uma parte inventada: o OpenBao recusa e o terminal mostra o erro.</p>
+      </section>
+    }
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-selo">
+    <h2 id="conceito-selo">Conceito</h2>
+
+    <h3>A barreira criptográfica</h3>
+    <p>
+      Tudo o que passa para o armazenamento (aqui, o Raft) é cifrado por uma
+      <strong>chave de criptografia</strong> com AES-256-GCM. Essa chave fica guardada, cifrada, pela
+      <strong>chave raiz</strong> (root key). Quem tem a chave raiz abre a barreira.
+    </p>
+
+    <h3>Shamir's Secret Sharing</h3>
+    <p>
+      No <code>bao operator init</code> a chave raiz é dividida em <em>n</em> partes, das quais
+      quaisquer <em>t</em> a reconstroem (aqui, 3 de 5). Com menos de <em>t</em> partes não se descobre
+      nada sobre a chave — nem um bit. Assim nenhuma pessoa sozinha consegue abrir o cofre, e perder
+      até 2 partes não é fatal.
+    </p>
+
+    <h3>Por que reiniciar = selado</h3>
+    <p>
+      A chave raiz reconstruída só existe na memória. Quando o processo reinicia (deploy, falha,
+      <code>docker compose restart openbao</code>), ela some e o servidor volta selado. Neste lab o
+      backend deslacra sozinho ao subir, usando as partes que guardou na inicialização.
+    </p>
+
+    <h3>Selar de propósito</h3>
+    <p>
+      <code>bao operator seal</code> é o “botão de pânico”: numa suspeita de invasão, o operador sela
+      o cofre e nada mais é lido até que os guardiões se reúnam.
+    </p>
+
+    <h3>Auto-unseal</h3>
+    <p>
+      Em produção, digitar partes a cada reinício não escala. Com <em>auto-unseal</em> a chave raiz é
+      protegida por um KMS de nuvem, um HSM (PKCS#11) ou outro OpenBao (Transit), e as partes
+      viram <em>recovery keys</em>, usadas só em operações especiais.
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      Este lab guarda as 5 partes juntas, num volume do backend, e as mostra na tela. Isso anula toda
+      a segurança do Shamir — só é aceitável porque é um ambiente de estudo. Na vida real, distribua
+      as partes (de preferência cifradas com PGP: <code>-pgp-keys</code>) para pessoas diferentes.
+    </div>
+  </aside>
+</div>

@@ -1,0 +1,80 @@
+.passos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.passo-card {
+  display: grid;
+  gap: 10px;
+
+  .painel__titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  > p {
+    color: var(--tinta-2);
+    font-size: 0.92rem;
+  }
+}
+
+.passo-card--inativo {
+  border-style: dashed;
+  background: var(--superficie-2);
+}
+
+.linha-copia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.caixa {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: var(--raio);
+  border: 1px solid color-mix(in srgb, var(--cor-tipo) 40%, white);
+  background: color-mix(in srgb, var(--cor-tipo) 5%, white);
+}
+
+.login {
+  display: grid;
+  gap: 10px;
+}
+
+[aria-live] > .erro-msg,
+[aria-live] > .ok-msg,
+[aria-live] > .aviso-msg {
+  margin-top: 10px;
+}
+
+.usos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.usos__caminho {
+  font-size: 0.8rem;
+  color: var(--tinta-3);
+}
+
+.pequeno {
+  font-size: 0.8rem;
+}

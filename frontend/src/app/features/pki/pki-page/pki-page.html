@@ -1,0 +1,235 @@
+<app-pagina-cabecalho tipo="pki" caminho="pki/" titulo="Certificados (PKI)">
+  <p>
+    O OpenBao pode ser a <strong>autoridade certificadora</strong> interna da empresa. Em vez de
+    pedir um certificado por e-mail e esperar dias, cada serviço pede um pela API e recebe na hora
+    — com validade de horas, não de anos.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Emita um certificado para <code>api.lab.local</code> com validade de 1h.</li>
+        <li>Repare que a chave privada aparece <strong>só agora</strong>: o OpenBao não a guarda.</li>
+        <li>Tente emitir para <code>google.com</code>: o papel <code>lab-local</code> recusa.</li>
+        <li>Tente <code>ttl=100h</code>: o OpenBao limita ao <code>max_ttl</code> do papel (72h).</li>
+        <li>Revogue um certificado na tabela.</li>
+      </ol>
+    </div>
+
+    <div class="duas-colunas">
+      <section class="painel" aria-labelledby="titulo-ca">
+        <h2 class="painel__titulo" id="titulo-ca">Autoridade certificadora</h2>
+        @if (ca(); as c) {
+          <dl class="pares">
+            <dt>CN</dt>
+            <dd><strong>{{ c.nomeComum }}</strong></dd>
+            <dt>serial</dt>
+            <dd><code class="chave">{{ c.serial }}</code></dd>
+            <dt>validade</dt>
+            <dd>{{ c.validoDe | date: 'dd/MM/yyyy' }} → {{ c.validoAte | date: 'dd/MM/yyyy' }}</dd>
+            <dt>emissor</dt>
+            <dd><code>{{ c.emissor }}</code> (autoassinada)</dd>
+          </dl>
+          <details class="pem">
+            <summary>Certificado PEM da CA</summary>
+            <pre class="bloco-codigo">{{ c.certificadoPem }}</pre>
+            <app-botao-copiar [texto]="c.certificadoPem" rotulo="Copiar o certificado da CA" />
+          </details>
+        } @else if (!erro()) {
+          <p class="vazio">Lendo pki/cert/ca…</p>
+        }
+      </section>
+
+      <section class="painel" aria-labelledby="titulo-papeis">
+        <h2 class="painel__titulo" id="titulo-papeis">Papéis de emissão</h2>
+        @for (p of papeis(); track p.nome) {
+          <dl class="pares papel">
+            <dt>papel</dt>
+            <dd><code>pki/roles/{{ p.nome }}</code></dd>
+            <dt>domínios</dt>
+            <dd>{{ p.dominiosPermitidos.join(', ') }}{{ p.permiteSubdominios ? ' e subdomínios' : '' }}</dd>
+            <dt>max_ttl</dt>
+            <dd>{{ formatarSegundos(p.ttlMaximoSegundos) }}</dd>
+            <dt>chave</dt>
+            <dd>{{ p.tipoChave }} {{ p.bitsChave }} bits</dd>
+          </dl>
+        } @empty {
+          <p class="vazio">Nenhum papel.</p>
+        }
+      </section>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-emitir">
+      <h2 class="painel__titulo" id="titulo-emitir">Emitir um certificado</h2>
+      <form class="formulario" (submit)="emitir($event)" novalidate>
+        <label class="campo">
+          <span>Papel</span>
+          <select [formField]="pedidoForm.papel">
+            @for (p of papeis(); track p.nome) {
+              <option [value]="p.nome">{{ p.nome }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo campo--largo">
+          <span>Nome comum (CN)</span>
+          <input type="text" autocomplete="off" [formField]="pedidoForm.nomeComum" />
+        </label>
+        <label class="campo campo--largo">
+          <span>Nomes alternativos (separados por vírgula)</span>
+          <input type="text" autocomplete="off" [formField]="pedidoForm.nomesAlternativos" />
+        </label>
+        <label class="campo campo--curto">
+          <span>Validade</span>
+          <input type="text" autocomplete="off" [formField]="pedidoForm.ttl" [attr.aria-invalid]="pedidoForm.ttl().invalid()" />
+        </label>
+        <button type="submit" class="botao botao--tipo" [disabled]="emitindo()">
+          {{ emitindo() ? 'Emitindo…' : 'pki/issue' }}
+        </button>
+      </form>
+      @for (campo of [pedidoForm.nomeComum, pedidoForm.ttl]; track $index) {
+        @if (campo().touched()) {
+          @for (problema of campo().errors(); track problema.kind) {
+            <p class="erro-campo">{{ problema.message }}</p>
+          }
+        }
+      }
+
+      <div aria-live="polite">
+        @if (erro(); as mensagem) {
+          <p class="erro-msg" role="alert">{{ mensagem }}</p>
+        }
+        @if (aviso(); as texto) {
+          <p class="ok-msg">{{ texto }}</p>
+        }
+        @if (emitido(); as c) {
+          <div class="emitido">
+            <dl class="pares">
+              <dt>CN</dt>
+              <dd><strong>{{ c.nomeComum }}</strong></dd>
+              <dt>SANs</dt>
+              <dd>{{ c.nomesAlternativos.join(', ') || '—' }}</dd>
+              <dt>serial</dt>
+              <dd><code class="chave">{{ c.serial }}</code></dd>
+              <dt>emissor</dt>
+              <dd><code>{{ c.emissor }}</code></dd>
+              <dt>validade</dt>
+              <dd>{{ c.validoDe | date: 'dd/MM HH:mm:ss' }} → <strong>{{ c.validoAte | date: 'dd/MM HH:mm:ss' }}</strong></dd>
+            </dl>
+            <div class="pems">
+              <div>
+                <div class="pems__topo">
+                  <h3>Certificado</h3>
+                  <app-botao-copiar [texto]="c.certificadoPem" rotulo="Copiar o certificado" />
+                </div>
+                <pre class="bloco-codigo">{{ c.certificadoPem }}</pre>
+              </div>
+              <div>
+                <div class="pems__topo">
+                  <h3>Chave privada ({{ c.tipoChavePrivada }})</h3>
+                  <app-botao-copiar [texto]="c.chavePrivadaPem" rotulo="Copiar a chave privada" />
+                </div>
+                <pre class="bloco-codigo">{{ c.chavePrivadaPem }}</pre>
+                <p class="painel__nota">Única chance de copiar: o OpenBao não guarda a chave privada.</p>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-certs">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-certs">Certificados emitidos</h2>
+        <button type="button" class="botao botao--mini" (click)="carregarCertificados()">Atualizar</button>
+      </div>
+      @if (certificados(); as lista) {
+        @if (lista.length) {
+          <div class="rolagem-x">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th scope="col">CN</th>
+                  <th scope="col">Serial</th>
+                  <th scope="col">Válido até</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col"><span class="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of lista; track c.serial) {
+                  <tr>
+                    <td>{{ c.nomeComum }}</td>
+                    <td><code class="serial">{{ c.serial }}</code></td>
+                    <td>{{ c.validoAte | date: 'dd/MM/yy HH:mm' }}</td>
+                    <td>
+                      @if (c.autoridade) {
+                        <span class="badge badge--tipo">CA</span>
+                      } @else if (c.revogado) {
+                        <span class="badge badge--perigo">revogado</span>
+                      } @else {
+                        <span class="badge badge--ok">válido</span>
+                      }
+                    </td>
+                    <td>
+                      @if (!c.autoridade && !c.revogado) {
+                        <button type="button" class="botao botao--mini botao--perigo" (click)="revogar(c.serial)" [attr.aria-label]="'Revogar o certificado de ' + c.nomeComum">
+                          {{ confirmandoRevogar() === c.serial ? 'Confirmar' : 'Revogar' }}
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="vazio">Nenhum certificado emitido.</p>
+        }
+      }
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-pki">
+    <h2 id="conceito-pki">Conceito</h2>
+
+    <h3>Uma CA interna</h3>
+    <p>
+      A engine PKI guarda a chave privada da autoridade certificadora e assina certificados X.509
+      sob demanda. Os clientes só precisam confiar no certificado público da CA
+      (<code>pki/cert/ca</code>).
+    </p>
+
+    <h3>Papéis limitam o que se pode pedir</h3>
+    <p>
+      Um papel define domínios permitidos, validade máxima, tipo e tamanho de chave. Junto com uma
+      política (“o serviço X só usa <code>pki/issue/papel-x</code>”), cada serviço só consegue
+      certificados para os próprios nomes.
+    </p>
+
+    <h3>Vida curta &gt; revogação</h3>
+    <p>
+      CRL e OCSP existem, mas clientes nem sempre os consultam. Certificados de poucas horas,
+      renovados automaticamente (por exemplo pelo OpenBao Agent ou pelo endpoint ACME da própria
+      PKI), resolvem o problema na origem: um certificado vazado expira logo.
+    </p>
+
+    <h3>A chave privada não fica no cofre</h3>
+    <p>
+      <code>pki/issue</code> gera o par de chaves e devolve a privada uma única vez. Para nem isso
+      passar pela rede, o serviço pode gerar a chave localmente e enviar só um CSR para
+      <code>pki/sign/:papel</code>.
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      Em produção, a CA raiz fica offline (ou num mount separado e muito restrito) e assina uma CA
+      <strong>intermediária</strong>, que é quem emite os certificados do dia a dia. Este lab emite
+      direto da raiz para simplificar.
+    </div>
+  </aside>
+</div>

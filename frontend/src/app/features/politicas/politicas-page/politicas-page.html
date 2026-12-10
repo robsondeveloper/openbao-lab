@@ -1,0 +1,312 @@
+<app-pagina-cabecalho tipo="acl" caminho="sys/policies/acl" titulo="Políticas e tokens">
+  <p>
+    Todo pedido ao OpenBao leva um <strong>token</strong>, e todo token carrega uma lista de
+    <strong>políticas</strong>. A política diz, caminho por caminho, o que é permitido. O que não está
+    escrito é negado — o padrão é <em>deny</em>.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Abra <code>lab-leitor-app</code> e leia as regras.</li>
+        <li>Crie um token só com ela e teste <em>Ler lab/app/config</em> (permitido) e <em>Gravar</em> (negado).</li>
+        <li>Adicione <code>"update"</code> à política, salve e teste de novo com o <strong>mesmo</strong> token.</li>
+        <li>Crie um token com <code>usos = 2</code> e teste três vezes.</li>
+        <li>Revogue o token e teste outra vez.</li>
+      </ol>
+    </div>
+
+    <div aria-live="polite" class="mensagens">
+      @if (erro(); as mensagem) {
+        <p class="erro-msg" role="alert">{{ mensagem }}</p>
+      }
+      @if (aviso(); as texto) {
+        <p class="ok-msg">{{ texto }}</p>
+      }
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-politicas">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-politicas">Políticas ACL</h2>
+        <button type="button" class="botao botao--mini" (click)="novaPolitica()">+ Nova política</button>
+      </div>
+      <div class="editor-politicas">
+        <nav aria-label="Políticas existentes">
+          @if (nomes(); as lista) {
+            <ul class="lista-politicas">
+              @for (nome of lista; track nome) {
+                <li>
+                  <button
+                    type="button"
+                    class="lista-politicas__item"
+                    [class.lista-politicas__item--ativa]="aberta() === nome"
+                    [attr.aria-current]="aberta() === nome ? 'true' : null"
+                    (click)="abrir(nome)"
+                  >{{ nome }}</button>
+                </li>
+              }
+            </ul>
+          } @else if (!erro()) {
+            <p class="vazio">Listando…</p>
+          }
+          <p class="modelos__titulo">Modelos</p>
+          <ul class="lista-politicas">
+            @for (m of modelos; track m.nome) {
+              <li><button type="button" class="lista-politicas__item lista-politicas__item--modelo" (click)="novaPolitica(m)">{{ m.titulo }}</button></li>
+            }
+          </ul>
+        </nav>
+
+        <form class="editor" (submit)="salvar($event)" novalidate>
+          <label class="campo">
+            <span>Nome</span>
+            <input type="text" autocomplete="off" [formField]="politicaForm.nome" />
+          </label>
+          @if (politicaForm.nome().touched()) {
+            @for (problema of politicaForm.nome().errors(); track problema.kind) {
+              <p class="erro-campo">{{ problema.message }}</p>
+            }
+          }
+          <label class="campo">
+            <span>Regras (HCL)</span>
+            <textarea class="textarea-mono" rows="14" spellcheck="false" [formField]="politicaForm.hcl"></textarea>
+          </label>
+          @if (politicaForm.hcl().touched()) {
+            @for (problema of politicaForm.hcl().errors(); track problema.kind) {
+              <p class="erro-campo">{{ problema.message }}</p>
+            }
+          }
+          <div class="acoes">
+            <button type="submit" class="botao botao--tipo" [disabled]="salvando() || embutida()">
+              {{ salvando() ? 'Gravando…' : 'policy write' }}
+            </button>
+            @if (aberta() && !embutida()) {
+              @if (confirmandoExclusao()) {
+                <button type="button" class="botao botao--perigo-cheio" (click)="excluir()">Confirmar exclusão</button>
+                <button type="button" class="botao botao--fantasma" (click)="confirmandoExclusao.set(false)">Cancelar</button>
+              } @else {
+                <button type="button" class="botao botao--perigo" (click)="excluir()">Excluir</button>
+              }
+            }
+            @if (embutida()) {
+              <span class="painel__nota">Política embutida: não pode ser alterada nem apagada por aqui.</span>
+            }
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-token">
+      <h2 class="painel__titulo" id="titulo-token">Criar um token</h2>
+      <form class="editor" (submit)="criarToken($event)" novalidate>
+        <fieldset class="politicas-check">
+          <legend>Políticas do token (<code>default</code> entra sempre)</legend>
+          @for (nome of politicasParaToken(); track nome) {
+            <label class="campo-check">
+              <input type="checkbox" [checked]="selecionadas().includes(nome)" (change)="alternarPolitica(nome, $event)" />
+              <span class="mono">{{ nome }}</span>
+            </label>
+          }
+        </fieldset>
+        <div class="formulario">
+          <label class="campo campo--curto">
+            <span>TTL</span>
+            <input type="text" autocomplete="off" [formField]="tokenForm.ttl" />
+          </label>
+          <label class="campo">
+            <span>Nome de exibição</span>
+            <input type="text" autocomplete="off" [formField]="tokenForm.nomeExibicao" />
+          </label>
+          <label class="campo campo--curto">
+            <span>Usos (0 = ilimitado)</span>
+            <input type="number" [formField]="tokenForm.usos" />
+          </label>
+          <button type="submit" class="botao botao--tipo">token create</button>
+        </div>
+        @for (campo of [tokenForm.ttl, tokenForm.usos]; track $index) {
+          @if (campo().touched()) {
+            @for (problema of campo().errors(); track problema.kind) {
+              <p class="erro-campo">{{ problema.message }}</p>
+            }
+          }
+        }
+      </form>
+
+      @if (tokenCriado(); as t) {
+        <div class="token-novo" aria-live="polite">
+          <dl class="pares">
+            <dt>token</dt>
+            <dd class="linha-copia"><code class="valor-secreto">{{ t.token }}</code><app-botao-copiar [texto]="t.token" rotulo="Copiar o token" /></dd>
+            <dt>accessor</dt>
+            <dd><code class="chave">{{ t.accessor }}</code></dd>
+            <dt>políticas</dt>
+            <dd>{{ t.politicas.join(', ') }}</dd>
+            <dt>TTL</dt>
+            <dd>{{ formatarSegundos(t.ttlSegundos) }} · {{ t.renovavel ? 'renovável' : 'não renovável' }}</dd>
+          </dl>
+          <p class="painel__nota">O token já foi colocado no teste de acesso abaixo.</p>
+        </div>
+      }
+
+      <div class="painel__topo tokens-topo">
+        <h3 class="subtitulo">Tokens existentes <span class="fraco mono">auth/token/accessors</span></h3>
+        <button type="button" class="botao botao--mini" (click)="carregarTokens()">Atualizar</button>
+      </div>
+      @if (tokens(); as lista) {
+        <div class="rolagem-x">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th scope="col">Nome</th>
+                <th scope="col">Políticas</th>
+                <th scope="col" class="num">TTL</th>
+                <th scope="col" class="num">Usos</th>
+                <th scope="col">Criado por</th>
+                <th scope="col"><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of lista; track t.accessor) {
+                <tr [class.linha-destaque]="tokenCriado()?.accessor === t.accessor">
+                  <td>{{ t.nomeExibicao }}</td>
+                  <td class="mono pequeno">{{ t.politicas.join(', ') }}</td>
+                  <td class="num">{{ t.ttlSegundos ? formatarSegundos(t.ttlSegundos) : '∞' }}</td>
+                  <td class="num">{{ t.usosRestantes || '∞' }}</td>
+                  <td class="mono pequeno">{{ t.caminhoCriacao || '—' }}</td>
+                  <td>
+                    @if (podeRevogar(t)) {
+                      <button type="button" class="botao botao--mini botao--perigo" (click)="revogar(t.accessor)" [attr.aria-label]="'Revogar o token ' + t.nomeExibicao">
+                        {{ confirmandoRevogar() === t.accessor ? 'Confirmar' : 'Revogar' }}
+                      </button>
+                    } @else {
+                      <span class="fraco pequeno">usado pelo lab</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-teste">
+      <h2 class="painel__titulo" id="titulo-teste">Testar acesso com um token</h2>
+      <div class="exemplos" role="group" aria-label="Exemplos de teste">
+        @for (ex of exemplos; track ex.rotulo) {
+          <button type="button" class="botao botao--mini" (click)="usarExemplo(ex)">{{ ex.rotulo }}</button>
+        }
+      </div>
+      <form class="editor" (submit)="testar($event)" novalidate>
+        <label class="campo">
+          <span>Token</span>
+          <input type="text" class="mono" autocomplete="off" spellcheck="false" [formField]="testeForm.token" />
+        </label>
+        <div class="formulario">
+          <label class="campo">
+            <span>Operação</span>
+            <select [formField]="testeForm.operacao">
+              @for (op of operacoes; track op.valor) {
+                <option [value]="op.valor">{{ op.valor }} ({{ op.capacidade }})</option>
+              }
+            </select>
+          </label>
+          <label class="campo campo--largo">
+            <span>Caminho da API (sem /v1/)</span>
+            <input type="text" class="mono" autocomplete="off" spellcheck="false" [formField]="testeForm.caminho" />
+          </label>
+        </div>
+        <label class="campo">
+          <span>Corpo JSON (opcional, para ESCREVER)</span>
+          <textarea class="textarea-mono" rows="2" spellcheck="false" [formField]="testeForm.corpo"></textarea>
+        </label>
+        @for (campo of [testeForm.token, testeForm.caminho]; track $index) {
+          @if (campo().touched()) {
+            @for (problema of campo().errors(); track problema.kind) {
+              <p class="erro-campo">{{ problema.message }}</p>
+            }
+          }
+        }
+        @if (erroCorpo(); as problema) {
+          <p class="erro-campo">{{ problema }}</p>
+        }
+        <div class="acoes">
+          <button type="submit" class="botao botao--tipo" [disabled]="testando()">{{ testando() ? 'Testando…' : 'Testar' }}</button>
+        </div>
+      </form>
+
+      <div aria-live="polite">
+        @if (resultadoTeste(); as r) {
+          <div class="veredito" [attr.data-permitido]="r.permitido">
+            <p class="veredito__titulo">
+              {{ r.permitido ? '✔ Permitido' : '✘ Negado' }}
+              <span class="badge">HTTP {{ r.status }}</span>
+            </p>
+            <p>
+              Capacidades neste caminho:
+              @for (c of r.capacidades; track c) {
+                <span class="badge" [class.badge--perigo]="c === 'deny'" [class.badge--ok]="c !== 'deny'">{{ c }}</span>
+              } @empty {
+                <span class="fraco">nenhuma</span>
+              }
+            </p>
+            @if (r.mensagem) {
+              <p class="fraco">{{ r.mensagem }}</p>
+            }
+            @if (r.resposta) {
+              <details>
+                <summary>Resposta do OpenBao</summary>
+                <pre class="bloco-codigo">{{ formatarJson(r.resposta) }}</pre>
+              </details>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-acl">
+    <h2 id="conceito-acl">Conceito</h2>
+
+    <h3>Caminho + capacidades</h3>
+    <p>
+      Uma política é uma lista de blocos <code>path "…" {{ '{' }} capabilities = [...] {{ '}' }}</code>.
+      As capacidades mapeiam para os verbos HTTP: <code>read</code> (GET), <code>create</code> e
+      <code>update</code> (POST/PUT), <code>delete</code>, <code>list</code>, além de
+      <code>sudo</code> (caminhos protegidos) e <code>deny</code>.
+    </p>
+
+    <h3>Curingas</h3>
+    <ul>
+      <li><code>*</code> no fim casa qualquer sufixo: <code>secret/data/lab/*</code>.</li>
+      <li><code>+</code> casa exatamente um segmento: <code>secret/data/+/config</code>.</li>
+      <li>Quando vários blocos casam, vale o mais específico; <code>deny</code> sempre vence.</li>
+    </ul>
+
+    <h3>Tokens</h3>
+    <p>
+      O token é a identidade de cada pedido. Ele tem TTL, pode ter número limitado de usos e forma
+      uma árvore: revogar um pai revoga os filhos. O <strong>accessor</strong> permite listar,
+      consultar e revogar um token sem conhecer o valor dele — é o que aparece nos logs e nesta
+      tabela.
+    </p>
+
+    <h3>Políticas valem na hora</h3>
+    <p>
+      O token guarda só os <em>nomes</em> das políticas. Alterar o HCL muda imediatamente o que
+      todos os tokens com aquele nome podem fazer, sem reemitir nada.
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      O token raiz (política <code>root</code>) ignora todas as regras. Ele existe para configurar o
+      cofre e deveria ser revogado depois — em produção gere outro só quando precisar, com
+      <code>bao operator generate-root</code> e as partes da chave de deslacre.
+    </div>
+  </aside>
+</div>

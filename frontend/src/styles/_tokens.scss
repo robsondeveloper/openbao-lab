@@ -1,0 +1,66 @@
+// Tokens do OpenBao Lab.
+// Cada área do OpenBao (sys, KV, Transit, Database, PKI, ACL, AppRole, auditoria, API) tem uma
+// "cor de tipo" usada de forma consistente: navegação, cabeçalhos, etiquetas e destaques.
+// Todas as cores de tipo têm contraste ≥ 4,5:1 sobre branco (WCAG AA).
+:root {
+  --bg: #f3f2ef;
+  --superficie: #ffffff;
+  --superficie-2: #ebe9e4;
+  --tinta: #14181f;
+  --tinta-2: #3d4452;
+  --tinta-3: #5b6271;
+  --linha: #d8d5ce;
+  --linha-forte: #aaa59a;
+
+  --ok: #067647;
+  --ok-fundo: #e2f3e9;
+  --perigo: #b42318;
+  --perigo-fundo: #fdebe9;
+  --alerta: #8a4b00;
+  --alerta-fundo: #fff2d9;
+
+  // Cor da marca (cofre / "bao"): usada só sobre fundo escuro.
+  --marca: #f2b84b;
+
+  --t-sys: #334155;
+  --t-kv: #1d4ed8;
+  --t-transit: #6d28d9;
+  --t-database: #0f766e;
+  --t-pki: #a15c07;
+  --t-acl: #be123c;
+  --t-approle: #4d7c0f;
+  --t-audit: #9a3412;
+  --t-api: #a21caf;
+  --cor-tipo: var(--t-sys);
+
+  --term-fundo: #14181f;
+  --term-fundo-2: #1b212b;
+  --term-linha: #2b3340;
+  --term-tinta: #dfe3ea;
+  --term-fraca: #949cab;
+  --term-prompt: #f2b84b;
+  --term-psql: #7fc8f8;
+  --term-arquivo: #c3a6ff;
+  --term-ok: #63d996;
+  --term-media: #f5b74f;
+  --term-lenta: #ff8a94;
+
+  --fonte-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --fonte-texto: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --fonte-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --raio: 6px;
+  --raio-grande: 10px;
+  --sombra: 0 1px 2px rgb(20 24 31 / 6%), 0 4px 14px rgb(20 24 31 / 5%);
+  --largura-nav: 276px;
+}
+
+[data-tipo='sys'] { --cor-tipo: var(--t-sys); }
+[data-tipo='kv'] { --cor-tipo: var(--t-kv); }
+[data-tipo='transit'] { --cor-tipo: var(--t-transit); }
+[data-tipo='database'] { --cor-tipo: var(--t-database); }
+[data-tipo='pki'] { --cor-tipo: var(--t-pki); }
+[data-tipo='acl'] { --cor-tipo: var(--t-acl); }
+[data-tipo='approle'] { --cor-tipo: var(--t-approle); }
+[data-tipo='audit'] { --cor-tipo: var(--t-audit); }
+[data-tipo='api'] { --cor-tipo: var(--t-api); }

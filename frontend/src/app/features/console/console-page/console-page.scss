@@ -1,0 +1,127 @@
+.exemplos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.pedido {
+  display: grid;
+  gap: 10px;
+}
+
+.linha-pedido {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+
+  @media (max-width: 560px) {
+    grid-template-columns: 110px minmax(0, 1fr);
+
+    .botao {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.equivalentes {
+  margin-top: 14px;
+}
+
+.equivalentes__linha {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 8px;
+
+  code {
+    flex: 1;
+    min-width: 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+}
+
+.status-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.status {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--superficie-2);
+  color: var(--tinta-2);
+
+  &[data-faixa='ok'] {
+    background: var(--ok-fundo);
+    color: var(--ok);
+  }
+
+  &[data-faixa='erro'] {
+    background: var(--perigo-fundo);
+    color: var(--perigo);
+  }
+}
+
+.texto-erro {
+  color: var(--perigo);
+  font-size: 0.9rem;
+}
+
+.resposta {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+
+  pre {
+    justify-self: stretch;
+    max-height: 520px;
+    overflow: auto;
+  }
+}
+
+.historico {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.historico__item {
+  display: grid;
+  grid-template-columns: 64px 56px minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 10px;
+  text-align: left;
+  font-size: 0.84rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--superficie-2);
+  }
+}
+
+.historico__metodo {
+  font-weight: 700;
+  color: var(--cor-tipo);
+}
+
+.historico__caminho {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
