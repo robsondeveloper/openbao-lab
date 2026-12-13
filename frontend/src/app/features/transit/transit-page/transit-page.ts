@@ -81,7 +81,10 @@ export class TransitPage {
 
   // ---------- Assinar / verificar ----------
   protected readonly chaveAssinatura = signal('lab-assinatura');
-  protected readonly assinaturaModelo = signal({ mensagem: 'pedido 42: R$ 1.899,00', assinatura: '' });
+  protected readonly assinaturaModelo = signal({
+    mensagem: 'pedido 42: R$ 1.899,00',
+    assinatura: '',
+  });
   protected readonly assinaturaForm = form(this.assinaturaModelo, (a) => {
     required(a.mensagem, { message: 'Digite a mensagem' });
   });
@@ -89,15 +92,51 @@ export class TransitPage {
   protected readonly verificacao = signal<boolean | null>(null);
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'POST /v1/transit/keys/:chave', cli: 'bao write -f transit/keys/lab-pagamentos type=aes256-gcm96', descricao: 'Cria uma chave nomeada. Ela nunca sai do OpenBao.' },
-    { endpoint: 'GET /v1/transit/keys/:chave', cli: 'bao read transit/keys/lab-pagamentos', descricao: 'Metadados: tipo, versões, versão mínima para decifrar.' },
-    { endpoint: 'POST /v1/transit/keys/:chave/rotate', cli: 'bao write -f transit/keys/lab-pagamentos/rotate', descricao: 'Cria uma nova versão; as antigas continuam decifrando.' },
-    { endpoint: 'POST /v1/transit/keys/:chave/config', cli: 'bao write transit/keys/lab-pagamentos/config min_decryption_version=2', descricao: 'Aposenta versões antigas ou libera a exclusão.' },
-    { endpoint: 'POST /v1/transit/encrypt/:chave', cli: 'bao write transit/encrypt/lab-pagamentos plaintext=$(base64 <<< "...")', descricao: 'Cifra um texto (enviado em base64). Devolve vault:vN:…' },
-    { endpoint: 'POST /v1/transit/decrypt/:chave', cli: 'bao write transit/decrypt/lab-pagamentos ciphertext=vault:v1:...', descricao: 'Decifra e devolve o texto em base64.' },
-    { endpoint: 'POST /v1/transit/rewrap/:chave', cli: 'bao write transit/rewrap/lab-pagamentos ciphertext=vault:v1:...', descricao: 'Recifra com a versão mais nova sem revelar o texto.' },
-    { endpoint: 'POST /v1/transit/sign/:chave', cli: 'bao write transit/sign/lab-assinatura input=...', descricao: 'Assina (chaves assimétricas).' },
-    { endpoint: 'POST /v1/transit/verify/:chave', cli: 'bao write transit/verify/lab-assinatura input=... signature=...', descricao: 'Confere uma assinatura.' },
+    {
+      endpoint: 'POST /v1/transit/keys/:chave',
+      cli: 'bao write -f transit/keys/lab-pagamentos type=aes256-gcm96',
+      descricao: 'Cria uma chave nomeada. Ela nunca sai do OpenBao.',
+    },
+    {
+      endpoint: 'GET /v1/transit/keys/:chave',
+      cli: 'bao read transit/keys/lab-pagamentos',
+      descricao: 'Metadados: tipo, versões, versão mínima para decifrar.',
+    },
+    {
+      endpoint: 'POST /v1/transit/keys/:chave/rotate',
+      cli: 'bao write -f transit/keys/lab-pagamentos/rotate',
+      descricao: 'Cria uma nova versão; as antigas continuam decifrando.',
+    },
+    {
+      endpoint: 'POST /v1/transit/keys/:chave/config',
+      cli: 'bao write transit/keys/lab-pagamentos/config min_decryption_version=2',
+      descricao: 'Aposenta versões antigas ou libera a exclusão.',
+    },
+    {
+      endpoint: 'POST /v1/transit/encrypt/:chave',
+      cli: 'bao write transit/encrypt/lab-pagamentos plaintext=$(base64 <<< "...")',
+      descricao: 'Cifra um texto (enviado em base64). Devolve vault:vN:…',
+    },
+    {
+      endpoint: 'POST /v1/transit/decrypt/:chave',
+      cli: 'bao write transit/decrypt/lab-pagamentos ciphertext=vault:v1:...',
+      descricao: 'Decifra e devolve o texto em base64.',
+    },
+    {
+      endpoint: 'POST /v1/transit/rewrap/:chave',
+      cli: 'bao write transit/rewrap/lab-pagamentos ciphertext=vault:v1:...',
+      descricao: 'Recifra com a versão mais nova sem revelar o texto.',
+    },
+    {
+      endpoint: 'POST /v1/transit/sign/:chave',
+      cli: 'bao write transit/sign/lab-assinatura input=...',
+      descricao: 'Assina (chaves assimétricas).',
+    },
+    {
+      endpoint: 'POST /v1/transit/verify/:chave',
+      cli: 'bao write transit/verify/lab-assinatura input=... signature=...',
+      descricao: 'Confere uma assinatura.',
+    },
   ];
 
   constructor() {
@@ -148,7 +187,9 @@ export class TransitPage {
     void this.executar(async () => {
       const r = await firstValueFrom(this.api.rotacionar(nome));
       this.atualizarChave(r.dados);
-      this.aviso.set(`${nome} agora está na versão ${r.dados.versaoAtual}. Novas cifras usam v${r.dados.versaoAtual}.`);
+      this.aviso.set(
+        `${nome} agora está na versão ${r.dados.versaoAtual}. Novas cifras usam v${r.dados.versaoAtual}.`,
+      );
     });
   }
 

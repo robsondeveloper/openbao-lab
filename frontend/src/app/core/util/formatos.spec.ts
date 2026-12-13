@@ -37,7 +37,11 @@ describe('formatos', () => {
   });
 
   it('separa prefixo, versão e conteúdo de um texto cifrado do Transit', () => {
-    expect(partesCifrado('vault:v2:abc==')).toEqual({ prefixo: 'vault', versao: 2, restante: 'abc==' });
+    expect(partesCifrado('vault:v2:abc==')).toEqual({
+      prefixo: 'vault',
+      versao: 2,
+      restante: 'abc==',
+    });
     expect(partesCifrado('texto comum')).toBeNull();
   });
 

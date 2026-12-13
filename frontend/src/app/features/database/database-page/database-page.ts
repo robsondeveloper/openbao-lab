@@ -61,13 +61,41 @@ export class DatabasePage {
   protected readonly incremento = INCREMENTO_RENOVACAO;
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'POST /v1/database/config/:conexao', cli: 'bao write database/config/loja plugin_name=postgresql-database-plugin ...', descricao: 'Ensina ao OpenBao como chegar ao banco e com qual usuário “raiz”.' },
-    { endpoint: 'POST /v1/database/roles/:papel', cli: 'bao write database/roles/leitura creation_statements=... default_ttl=2m', descricao: 'O SQL que cria cada usuário e por quanto tempo ele vale.' },
-    { endpoint: 'GET /v1/database/creds/:papel', cli: 'bao read database/creds/leitura', descricao: 'Gera um usuário novo agora e devolve usuário, senha e lease.' },
-    { endpoint: 'LIST /v1/sys/leases/lookup/database/creds/:papel', cli: 'bao list sys/leases/lookup/database/creds/leitura', descricao: 'Leases ativos de um papel.' },
-    { endpoint: 'PUT /v1/sys/leases/lookup', cli: 'bao lease lookup <lease_id>', descricao: 'Detalhes de um lease: emissão e expiração.' },
-    { endpoint: 'PUT /v1/sys/leases/renew', cli: 'bao lease renew -increment=5m <lease_id>', descricao: 'Estende o prazo (até o max_ttl do papel).' },
-    { endpoint: 'PUT /v1/sys/leases/revoke', cli: 'bao lease revoke <lease_id>', descricao: 'Encerra agora: o OpenBao apaga o usuário no banco.' },
+    {
+      endpoint: 'POST /v1/database/config/:conexao',
+      cli: 'bao write database/config/loja plugin_name=postgresql-database-plugin ...',
+      descricao: 'Ensina ao OpenBao como chegar ao banco e com qual usuário “raiz”.',
+    },
+    {
+      endpoint: 'POST /v1/database/roles/:papel',
+      cli: 'bao write database/roles/leitura creation_statements=... default_ttl=2m',
+      descricao: 'O SQL que cria cada usuário e por quanto tempo ele vale.',
+    },
+    {
+      endpoint: 'GET /v1/database/creds/:papel',
+      cli: 'bao read database/creds/leitura',
+      descricao: 'Gera um usuário novo agora e devolve usuário, senha e lease.',
+    },
+    {
+      endpoint: 'LIST /v1/sys/leases/lookup/database/creds/:papel',
+      cli: 'bao list sys/leases/lookup/database/creds/leitura',
+      descricao: 'Leases ativos de um papel.',
+    },
+    {
+      endpoint: 'PUT /v1/sys/leases/lookup',
+      cli: 'bao lease lookup <lease_id>',
+      descricao: 'Detalhes de um lease: emissão e expiração.',
+    },
+    {
+      endpoint: 'PUT /v1/sys/leases/renew',
+      cli: 'bao lease renew -increment=5m <lease_id>',
+      descricao: 'Estende o prazo (até o max_ttl do papel).',
+    },
+    {
+      endpoint: 'PUT /v1/sys/leases/revoke',
+      cli: 'bao lease revoke <lease_id>',
+      descricao: 'Encerra agora: o OpenBao apaga o usuário no banco.',
+    },
   ];
 
   constructor() {
@@ -139,7 +167,9 @@ export class DatabasePage {
       if (c && c.leaseId === leaseId) {
         this.credencial.set({ ...c, duracaoSegundos: r.dados.ttlSegundos, recebidaEm: Date.now() });
       }
-      this.aviso.set(`Lease renovado: vale mais ${formatarSegundos(r.dados.ttlSegundos)} (limitado pelo max_ttl).`);
+      this.aviso.set(
+        `Lease renovado: vale mais ${formatarSegundos(r.dados.ttlSegundos)} (limitado pelo max_ttl).`,
+      );
       this.atualizarVisoes();
     });
   }
@@ -151,7 +181,9 @@ export class DatabasePage {
       if (c && c.leaseId === leaseId) {
         this.credencial.set({ ...c, revogada: true });
       }
-      this.aviso.set('Lease revogado: o OpenBao executou DROP ROLE no Postgres. Teste o login de novo.');
+      this.aviso.set(
+        'Lease revogado: o OpenBao executou DROP ROLE no Postgres. Teste o login de novo.',
+      );
       this.atualizarVisoes();
     });
   }

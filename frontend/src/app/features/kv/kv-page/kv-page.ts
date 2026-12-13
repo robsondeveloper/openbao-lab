@@ -3,12 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, pattern, required, submit } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
-import {
-  EstadoVersao,
-  Metadados,
-  Segredo,
-  SegredoResumo,
-} from '../../../core/api/modelos';
+import { EstadoVersao, Metadados, Segredo, SegredoResumo } from '../../../core/api/modelos';
 import { mensagemDeErro } from '../../../core/util/erros';
 import { PaginaCabecalho } from '../../../shared/ui/pagina-cabecalho/pagina-cabecalho';
 import { EndpointDoc, TabelaEndpoints } from '../../../shared/ui/tabela-endpoints/tabela-endpoints';
@@ -62,7 +57,8 @@ export class KvPage {
     if (!pares.length) return 'Adicione ao menos um par chave = valor.';
     if (pares.length > 20) return 'No máximo 20 pares.';
     const invalida = pares.find((p) => !CHAVE_VALIDA.test(p.chave));
-    if (invalida) return `Chave inválida: "${invalida.chave}" (use letras, números, _ . -, até 60).`;
+    if (invalida)
+      return `Chave inválida: "${invalida.chave}" (use letras, números, _ . -, até 60).`;
     const nomes = pares.map((p) => p.chave);
     if (new Set(nomes).size !== nomes.length) return 'Há chaves repetidas.';
     if (pares.some((p) => p.valor.length > 2000)) return 'Cada valor pode ter até 2000 caracteres.';
@@ -80,14 +76,46 @@ export class KvPage {
   protected readonly rotuloEstado = ROTULO_ESTADO;
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'POST /v1/secret/data/:caminho', cli: 'bao kv put -mount=secret lab/app/config usuario=x', descricao: 'Grava uma nova versão (aceita options.cas).' },
-    { endpoint: 'GET /v1/secret/data/:caminho?version=N', cli: 'bao kv get -mount=secret -version=N lab/app/config', descricao: 'Lê a versão atual ou uma versão específica.' },
-    { endpoint: 'LIST /v1/secret/metadata/:pasta', cli: 'bao kv list -mount=secret lab', descricao: 'Lista chaves de uma pasta (terminam em / quando são pastas).' },
-    { endpoint: 'GET /v1/secret/metadata/:caminho', cli: 'bao kv metadata get -mount=secret lab/app/config', descricao: 'Histórico de versões e configuração do segredo.' },
-    { endpoint: 'POST /v1/secret/delete/:caminho', cli: 'bao kv delete -mount=secret -versions=2 lab/app/config', descricao: 'Exclusão reversível (soft delete) de versões.' },
-    { endpoint: 'POST /v1/secret/undelete/:caminho', cli: 'bao kv undelete -mount=secret -versions=2 lab/app/config', descricao: 'Restaura versões excluídas.' },
-    { endpoint: 'PUT /v1/secret/destroy/:caminho', cli: 'bao kv destroy -mount=secret -versions=2 lab/app/config', descricao: 'Apaga o conteúdo da versão para sempre.' },
-    { endpoint: 'DELETE /v1/secret/metadata/:caminho', cli: 'bao kv metadata delete -mount=secret lab/app/config', descricao: 'Remove o segredo inteiro, com todas as versões.' },
+    {
+      endpoint: 'POST /v1/secret/data/:caminho',
+      cli: 'bao kv put -mount=secret lab/app/config usuario=x',
+      descricao: 'Grava uma nova versão (aceita options.cas).',
+    },
+    {
+      endpoint: 'GET /v1/secret/data/:caminho?version=N',
+      cli: 'bao kv get -mount=secret -version=N lab/app/config',
+      descricao: 'Lê a versão atual ou uma versão específica.',
+    },
+    {
+      endpoint: 'LIST /v1/secret/metadata/:pasta',
+      cli: 'bao kv list -mount=secret lab',
+      descricao: 'Lista chaves de uma pasta (terminam em / quando são pastas).',
+    },
+    {
+      endpoint: 'GET /v1/secret/metadata/:caminho',
+      cli: 'bao kv metadata get -mount=secret lab/app/config',
+      descricao: 'Histórico de versões e configuração do segredo.',
+    },
+    {
+      endpoint: 'POST /v1/secret/delete/:caminho',
+      cli: 'bao kv delete -mount=secret -versions=2 lab/app/config',
+      descricao: 'Exclusão reversível (soft delete) de versões.',
+    },
+    {
+      endpoint: 'POST /v1/secret/undelete/:caminho',
+      cli: 'bao kv undelete -mount=secret -versions=2 lab/app/config',
+      descricao: 'Restaura versões excluídas.',
+    },
+    {
+      endpoint: 'PUT /v1/secret/destroy/:caminho',
+      cli: 'bao kv destroy -mount=secret -versions=2 lab/app/config',
+      descricao: 'Apaga o conteúdo da versão para sempre.',
+    },
+    {
+      endpoint: 'DELETE /v1/secret/metadata/:caminho',
+      cli: 'bao kv metadata delete -mount=secret lab/app/config',
+      descricao: 'Remove o segredo inteiro, com todas as versões.',
+    },
   ];
 
   constructor() {
@@ -187,7 +215,9 @@ export class KvPage {
     } catch (e) {
       // Versão excluída/destruída: o OpenBao responde 404; mostramos o estado pelos metadados.
       if (e instanceof HttpErrorResponse && e.status === 404) {
-        const v = this.metadados()?.versoes.find((x) => x.versao === (versao ?? this.metadados()?.versaoAtual));
+        const v = this.metadados()?.versoes.find(
+          (x) => x.versao === (versao ?? this.metadados()?.versaoAtual),
+        );
         this.segredo.set({
           caminho,
           versao: v?.versao ?? versao ?? 0,

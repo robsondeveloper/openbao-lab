@@ -33,9 +33,30 @@ interface ResultadoUso {
 }
 
 const USOS: UsoToken[] = [
-  { id: 'ler-config', rotulo: 'Ler a configuração da app', operacao: 'LER', caminho: 'secret/data/lab/app/config', corpo: null, esperado: 'permitido' },
-  { id: 'cifrar', rotulo: 'Cifrar um cartão', operacao: 'ESCREVER', caminho: 'transit/encrypt/lab-pagamentos', corpo: '{"plaintext":"b2k="}', esperado: 'permitido' },
-  { id: 'ler-outro', rotulo: 'Ler segredo de outra app', operacao: 'LER', caminho: 'secret/data/lab/outro', corpo: null, esperado: 'negado' },
+  {
+    id: 'ler-config',
+    rotulo: 'Ler a configuração da app',
+    operacao: 'LER',
+    caminho: 'secret/data/lab/app/config',
+    corpo: null,
+    esperado: 'permitido',
+  },
+  {
+    id: 'cifrar',
+    rotulo: 'Cifrar um cartão',
+    operacao: 'ESCREVER',
+    caminho: 'transit/encrypt/lab-pagamentos',
+    corpo: '{"plaintext":"b2k="}',
+    esperado: 'permitido',
+  },
+  {
+    id: 'ler-outro',
+    rotulo: 'Ler segredo de outra app',
+    operacao: 'LER',
+    caminho: 'secret/data/lab/outro',
+    corpo: null,
+    esperado: 'negado',
+  },
 ];
 
 @Component({
@@ -92,12 +113,36 @@ export class AppRolePage {
   protected readonly resultados = signal<ResultadoUso[]>([]);
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'GET /v1/auth/approle/role/:papel/role-id', cli: 'bao read auth/approle/role/app-pagamentos/role-id', descricao: 'O identificador fixo do papel (“usuário”).' },
-    { endpoint: 'POST /v1/auth/approle/role/:papel/secret-id', cli: 'bao write -f auth/approle/role/app-pagamentos/secret-id', descricao: 'Gera um secret_id novo (“senha” de uso limitado).' },
-    { endpoint: 'header X-Vault-Wrap-TTL', cli: 'bao write -wrap-ttl=60s -f auth/approle/role/app-pagamentos/secret-id', descricao: 'Pede a resposta embrulhada num token de uso único.' },
-    { endpoint: 'POST /v1/sys/wrapping/lookup', cli: 'bao write sys/wrapping/lookup token=s.xxx', descricao: 'Confere de onde veio o embrulho sem abri-lo.' },
-    { endpoint: 'POST /v1/sys/wrapping/unwrap', cli: 'bao unwrap s.xxx', descricao: 'Abre o embrulho. Só funciona uma vez.' },
-    { endpoint: 'POST /v1/auth/approle/login', cli: 'bao write auth/approle/login role_id=... secret_id=...', descricao: 'Troca role_id + secret_id por um token.' },
+    {
+      endpoint: 'GET /v1/auth/approle/role/:papel/role-id',
+      cli: 'bao read auth/approle/role/app-pagamentos/role-id',
+      descricao: 'O identificador fixo do papel (“usuário”).',
+    },
+    {
+      endpoint: 'POST /v1/auth/approle/role/:papel/secret-id',
+      cli: 'bao write -f auth/approle/role/app-pagamentos/secret-id',
+      descricao: 'Gera um secret_id novo (“senha” de uso limitado).',
+    },
+    {
+      endpoint: 'header X-Vault-Wrap-TTL',
+      cli: 'bao write -wrap-ttl=60s -f auth/approle/role/app-pagamentos/secret-id',
+      descricao: 'Pede a resposta embrulhada num token de uso único.',
+    },
+    {
+      endpoint: 'POST /v1/sys/wrapping/lookup',
+      cli: 'bao write sys/wrapping/lookup token=s.xxx',
+      descricao: 'Confere de onde veio o embrulho sem abri-lo.',
+    },
+    {
+      endpoint: 'POST /v1/sys/wrapping/unwrap',
+      cli: 'bao unwrap s.xxx',
+      descricao: 'Abre o embrulho. Só funciona uma vez.',
+    },
+    {
+      endpoint: 'POST /v1/auth/approle/login',
+      cli: 'bao write auth/approle/login role_id=... secret_id=...',
+      descricao: 'Troca role_id + secret_id por um token.',
+    },
   ];
 
   constructor() {

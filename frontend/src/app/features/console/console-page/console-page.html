@@ -1,8 +1,8 @@
 <app-pagina-cabecalho tipo="api" caminho="/v1/*" titulo="Console da API">
   <p>
     Tudo o que a CLI <code>bao</code> e as outras páginas fazem é HTTP em <code>/v1/…</code>. Aqui
-    você monta o pedido à mão — com o token raiz ou com um token que criou — e vê a resposta crua
-    do OpenBao.
+    você monta o pedido à mão — com o token raiz ou com um token que criou — e vê a resposta crua do
+    OpenBao.
   </p>
 </app-pagina-cabecalho>
 
@@ -11,8 +11,14 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Rode <em>Engines montadas</em> e encontre <code>secret/</code>, <code>transit/</code> e <code>database/</code>.</li>
-        <li>Rode <em>Minhas capacidades</em> com o token raiz e depois com um token criado na página Políticas.</li>
+        <li>
+          Rode <em>Engines montadas</em> e encontre <code>secret/</code>, <code>transit/</code> e
+          <code>database/</code>.
+        </li>
+        <li>
+          Rode <em>Minhas capacidades</em> com o token raiz e depois com um token criado na página
+          Políticas.
+        </li>
         <li>Faça <code>LIST secret/data/lab</code> (sem <code>metadata</code>) e veja o erro.</li>
         <li>Tente <code>PUT sys/seal</code>: o lab bloqueia — use a página Selo para isso.</li>
       </ol>
@@ -22,7 +28,9 @@
       <h2 class="painel__titulo" id="titulo-pedido">Pedido</h2>
       <div class="exemplos" role="group" aria-label="Exemplos prontos">
         @for (ex of exemplos; track ex.rotulo) {
-          <button type="button" class="botao botao--mini" (click)="usarExemplo(ex)">{{ ex.rotulo }}</button>
+          <button type="button" class="botao botao--mini" (click)="usarExemplo(ex)">
+            {{ ex.rotulo }}
+          </button>
         }
       </div>
 
@@ -38,9 +46,17 @@
           </label>
           <label class="campo">
             <span>Caminho <span class="fraco">(depois de /v1/)</span></span>
-            <input type="text" class="mono" autocomplete="off" spellcheck="false" [formField]="pedidoForm.caminho" />
+            <input
+              type="text"
+              class="mono"
+              autocomplete="off"
+              spellcheck="false"
+              [formField]="pedidoForm.caminho"
+            />
           </label>
-          <button type="submit" class="botao botao--tipo" [disabled]="executando()">{{ executando() ? 'Enviando…' : 'Enviar' }}</button>
+          <button type="submit" class="botao botao--tipo" [disabled]="executando()">
+            {{ executando() ? 'Enviando…' : 'Enviar' }}
+          </button>
         </div>
         @if (pedidoForm.caminho().touched()) {
           @for (problema of pedidoForm.caminho().errors(); track problema.kind) {
@@ -49,14 +65,27 @@
         }
         <label class="campo">
           <span>Corpo JSON (opcional)</span>
-          <textarea class="textarea-mono" rows="3" spellcheck="false" placeholder='{"chave": "valor"}' [formField]="pedidoForm.corpo"></textarea>
+          <textarea
+            class="textarea-mono"
+            rows="3"
+            spellcheck="false"
+            placeholder='{"chave": "valor"}'
+            [formField]="pedidoForm.corpo"
+          ></textarea>
         </label>
         @if (erroCorpo(); as problema) {
           <p class="erro-campo">{{ problema }}</p>
         }
         <label class="campo">
           <span>Token (vazio = token raiz do lab)</span>
-          <input type="text" class="mono" autocomplete="off" spellcheck="false" placeholder="s.…" [formField]="pedidoForm.token" />
+          <input
+            type="text"
+            class="mono"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="s.…"
+            [formField]="pedidoForm.token"
+          />
         </label>
       </form>
 
@@ -103,19 +132,34 @@
       <section class="painel" aria-labelledby="titulo-historico">
         <div class="painel__topo">
           <h2 class="painel__titulo" id="titulo-historico">Histórico</h2>
-          <button type="button" class="botao botao--mini botao--fantasma" (click)="historico.set([])">Limpar</button>
+          <button
+            type="button"
+            class="botao botao--mini botao--fantasma"
+            (click)="historico.set([])"
+          >
+            Limpar
+          </button>
         </div>
         <ul class="historico">
           @for (item of historico(); track item.id) {
             <li>
-              <button type="button" class="historico__item" (click)="repetir(item)" [attr.aria-label]="'Carregar de novo ' + item.pedido.metodo + ' ' + item.pedido.caminho">
+              <button
+                type="button"
+                class="historico__item"
+                (click)="repetir(item)"
+                [attr.aria-label]="
+                  'Carregar de novo ' + item.pedido.metodo + ' ' + item.pedido.caminho
+                "
+              >
                 <span class="mono fraco">{{ item.hora | date: 'HH:mm:ss' }}</span>
                 <span class="historico__metodo mono">{{ item.pedido.metodo }}</span>
                 <code class="historico__caminho">{{ item.pedido.caminho }}</code>
                 @if (item.bloqueado) {
                   <span class="status" data-faixa="erro">bloqueado</span>
                 } @else {
-                  <span class="status" [attr.data-faixa]="faixaStatus(item.status)">{{ item.status ?? '—' }}</span>
+                  <span class="status" [attr.data-faixa]="faixaStatus(item.status)">{{
+                    item.status ?? '—'
+                  }}</span>
                 }
                 @if (item.pedido.token) {
                   <span class="badge">outro token</span>
@@ -140,8 +184,14 @@
 
     <h3>Verbos</h3>
     <ul>
-      <li><code>GET</code> lê, <code>POST</code>/<code>PUT</code> gravam (são equivalentes no OpenBao), <code>DELETE</code> remove.</li>
-      <li><code>LIST</code> é um verbo HTTP próprio; quem não consegue enviá-lo usa <code>GET …?list=true</code>.</li>
+      <li>
+        <code>GET</code> lê, <code>POST</code>/<code>PUT</code> gravam (são equivalentes no
+        OpenBao), <code>DELETE</code> remove.
+      </li>
+      <li>
+        <code>LIST</code> é um verbo HTTP próprio; quem não consegue enviá-lo usa
+        <code>GET …?list=true</code>.
+      </li>
     </ul>
 
     <h3>Envelope das respostas</h3>

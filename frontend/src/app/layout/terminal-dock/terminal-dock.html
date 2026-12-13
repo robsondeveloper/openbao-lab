@@ -10,8 +10,10 @@
     Terminal
   </button>
   <span class="resumo">
-    {{ terminal.entradas().length }} {{ terminal.entradas().length === 1 ? 'chamada' : 'chamadas' }} à API ·
-    {{ terminal.totalOpenBao() }} {{ terminal.totalOpenBao() === 1 ? 'requisição' : 'requisições' }} ao OpenBao
+    {{ terminal.entradas().length }}
+    {{ terminal.entradas().length === 1 ? 'chamada' : 'chamadas' }} à API ·
+    {{ terminal.totalOpenBao() }}
+    {{ terminal.totalOpenBao() === 1 ? 'requisição' : 'requisições' }} ao OpenBao
   </span>
   <span class="legenda" aria-hidden="true">barra = latência total da chamada (escala log)</span>
   <button
@@ -29,7 +31,9 @@
     @for (e of terminal.entradas(); track e.id) {
       <div class="entrada">
         <div class="req">
-          <time class="hora" [attr.datetime]="e.hora.toISOString()">{{ e.hora | date: 'HH:mm:ss' }}</time>
+          <time class="hora" [attr.datetime]="e.hora.toISOString()">{{
+            e.hora | date: 'HH:mm:ss'
+          }}</time>
           <span class="metodo">{{ e.metodo }}</span>
           <span class="url">{{ e.url }}</span>
           <span [class]="classeStatus(e.status)">{{ e.status ?? 'ERRO' }}</span>
@@ -40,7 +44,9 @@
               [style.width.%]="larguraLatencia(e.duracaoMs)"
             ></span>
           </span>
-          <span class="dur" [attr.data-faixa]="faixaLatencia(e.duracaoMs)">{{ formatarDuracao(e.duracaoMs) }}</span>
+          <span class="dur" [attr.data-faixa]="faixaLatencia(e.duracaoMs)">{{
+            formatarDuracao(e.duracaoMs)
+          }}</span>
         </div>
 
         @for (c of e.chamadas; track $index) {

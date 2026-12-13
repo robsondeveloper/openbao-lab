@@ -49,9 +49,21 @@ export class AuditoriaPage {
   protected readonly erroHash = signal<string | null>(null);
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'GET /v1/sys/audit', cli: 'bao audit list -detailed', descricao: 'Dispositivos de auditoria ativos.' },
-    { endpoint: 'POST /v1/sys/audit-hash/:dispositivo', cli: 'bao write sys/audit-hash/arquivo input=123', descricao: 'Calcula o HMAC que o dispositivo gravaria para um valor.' },
-    { endpoint: 'arquivo /openbao/logs/audit.log', cli: 'docker exec openbao-lab-openbao tail -f /openbao/logs/audit.log', descricao: 'Uma linha JSON por requisição e por resposta.' },
+    {
+      endpoint: 'GET /v1/sys/audit',
+      cli: 'bao audit list -detailed',
+      descricao: 'Dispositivos de auditoria ativos.',
+    },
+    {
+      endpoint: 'POST /v1/sys/audit-hash/:dispositivo',
+      cli: 'bao write sys/audit-hash/arquivo input=123',
+      descricao: 'Calcula o HMAC que o dispositivo gravaria para um valor.',
+    },
+    {
+      endpoint: 'arquivo /openbao/logs/audit.log',
+      cli: 'docker exec openbao-lab-openbao tail -f /openbao/logs/audit.log',
+      descricao: 'Uma linha JSON por requisição e por resposta.',
+    },
   ];
 
   constructor() {
@@ -105,6 +117,10 @@ export class AuditoriaPage {
 
   /** Cor da linha conforme a operação (read, update, list, delete...). */
   protected classeOperacao(operacao: string): string {
-    return ['read', 'list'].includes(operacao) ? 'leitura' : operacao === 'delete' ? 'remocao' : 'escrita';
+    return ['read', 'list'].includes(operacao)
+      ? 'leitura'
+      : operacao === 'delete'
+        ? 'remocao'
+        : 'escrita';
   }
 }

@@ -1,20 +1,9 @@
 /** Tipo visual de um módulo — corresponde à área do OpenBao que ele explora. */
 export type TipoModulo =
-  | 'sys'
-  | 'kv'
-  | 'transit'
-  | 'database'
-  | 'pki'
-  | 'acl'
-  | 'approle'
-  | 'audit'
-  | 'api';
+  'sys' | 'kv' | 'transit' | 'database' | 'pki' | 'acl' | 'approle' | 'audit' | 'api';
 
 export type GrupoModulo =
-  | 'Fundamentos'
-  | 'Motores de segredos'
-  | 'Identidade e acesso'
-  | 'Ferramentas';
+  'Fundamentos' | 'Motores de segredos' | 'Identidade e acesso' | 'Ferramentas';
 
 export interface ModuloLab {
   /** Rota do Angular ('' = início). */

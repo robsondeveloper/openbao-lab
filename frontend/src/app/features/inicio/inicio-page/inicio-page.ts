@@ -43,12 +43,36 @@ export class InicioPage {
   protected readonly mascarar = mascarar;
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'GET /v1/sys/seal-status', cli: 'bao status', descricao: 'Inicializado? Selado? Quantas partes da chave faltam? Não exige token.' },
-    { endpoint: 'GET /v1/sys/mounts', cli: 'bao secrets list', descricao: 'Engines de segredos montadas e seus caminhos.' },
-    { endpoint: 'POST /v1/sys/mounts/:caminho', cli: 'bao secrets enable -path=secret kv-v2', descricao: 'Monta uma engine num caminho.' },
-    { endpoint: 'GET /v1/sys/auth', cli: 'bao auth list', descricao: 'Métodos de autenticação habilitados (token, approle…).' },
-    { endpoint: 'GET /v1/sys/audit', cli: 'bao audit list', descricao: 'Dispositivos de auditoria ativos.' },
-    { endpoint: 'GET /v1/sys/health', cli: 'curl $BAO_ADDR/v1/sys/health', descricao: 'Saúde para balanceadores: 200, 501 (não inicializado) ou 503 (selado).' },
+    {
+      endpoint: 'GET /v1/sys/seal-status',
+      cli: 'bao status',
+      descricao: 'Inicializado? Selado? Quantas partes da chave faltam? Não exige token.',
+    },
+    {
+      endpoint: 'GET /v1/sys/mounts',
+      cli: 'bao secrets list',
+      descricao: 'Engines de segredos montadas e seus caminhos.',
+    },
+    {
+      endpoint: 'POST /v1/sys/mounts/:caminho',
+      cli: 'bao secrets enable -path=secret kv-v2',
+      descricao: 'Monta uma engine num caminho.',
+    },
+    {
+      endpoint: 'GET /v1/sys/auth',
+      cli: 'bao auth list',
+      descricao: 'Métodos de autenticação habilitados (token, approle…).',
+    },
+    {
+      endpoint: 'GET /v1/sys/audit',
+      cli: 'bao audit list',
+      descricao: 'Dispositivos de auditoria ativos.',
+    },
+    {
+      endpoint: 'GET /v1/sys/health',
+      cli: 'curl $BAO_ADDR/v1/sys/health',
+      descricao: 'Saúde para balanceadores: 200, 501 (não inicializado) ou 503 (selado).',
+    },
   ];
 
   constructor() {

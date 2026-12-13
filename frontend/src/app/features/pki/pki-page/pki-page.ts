@@ -50,13 +50,41 @@ export class PkiPage {
   protected readonly formatarSegundos = formatarSegundos;
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'POST /v1/pki/root/generate/internal', cli: 'bao write pki/root/generate/internal common_name="OpenBao Lab Root CA" ttl=87600h', descricao: 'Cria a CA raiz; a chave privada nunca sai do OpenBao.' },
-    { endpoint: 'GET /v1/pki/cert/ca', cli: 'bao read pki/cert/ca', descricao: 'Certificado público da CA (para os clientes confiarem).' },
-    { endpoint: 'POST /v1/pki/roles/:papel', cli: 'bao write pki/roles/lab-local allowed_domains=lab.local allow_subdomains=true max_ttl=72h', descricao: 'Regras de emissão: domínios, validade máxima, tipo de chave.' },
-    { endpoint: 'POST /v1/pki/issue/:papel', cli: 'bao write pki/issue/lab-local common_name=api.lab.local ttl=1h', descricao: 'Gera par de chaves + certificado assinado.' },
-    { endpoint: 'LIST /v1/pki/certs', cli: 'bao list pki/certs', descricao: 'Seriais dos certificados emitidos.' },
-    { endpoint: 'GET /v1/pki/cert/:serial', cli: 'bao read pki/cert/24:7a:...', descricao: 'Certificado de um serial (sem a chave privada).' },
-    { endpoint: 'POST /v1/pki/revoke', cli: 'bao write pki/revoke serial_number=24:7a:...', descricao: 'Revoga e coloca o serial na CRL.' },
+    {
+      endpoint: 'POST /v1/pki/root/generate/internal',
+      cli: 'bao write pki/root/generate/internal common_name="OpenBao Lab Root CA" ttl=87600h',
+      descricao: 'Cria a CA raiz; a chave privada nunca sai do OpenBao.',
+    },
+    {
+      endpoint: 'GET /v1/pki/cert/ca',
+      cli: 'bao read pki/cert/ca',
+      descricao: 'Certificado público da CA (para os clientes confiarem).',
+    },
+    {
+      endpoint: 'POST /v1/pki/roles/:papel',
+      cli: 'bao write pki/roles/lab-local allowed_domains=lab.local allow_subdomains=true max_ttl=72h',
+      descricao: 'Regras de emissão: domínios, validade máxima, tipo de chave.',
+    },
+    {
+      endpoint: 'POST /v1/pki/issue/:papel',
+      cli: 'bao write pki/issue/lab-local common_name=api.lab.local ttl=1h',
+      descricao: 'Gera par de chaves + certificado assinado.',
+    },
+    {
+      endpoint: 'LIST /v1/pki/certs',
+      cli: 'bao list pki/certs',
+      descricao: 'Seriais dos certificados emitidos.',
+    },
+    {
+      endpoint: 'GET /v1/pki/cert/:serial',
+      cli: 'bao read pki/cert/24:7a:...',
+      descricao: 'Certificado de um serial (sem a chave privada).',
+    },
+    {
+      endpoint: 'POST /v1/pki/revoke',
+      cli: 'bao write pki/revoke serial_number=24:7a:...',
+      descricao: 'Revoga e coloca o serial na CRL.',
+    },
   ];
 
   constructor() {

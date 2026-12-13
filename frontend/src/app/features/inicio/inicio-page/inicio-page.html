@@ -2,7 +2,8 @@
   <p>
     Cada botão deste laboratório chama o backend Quarkus, que conversa com o OpenBao pela API HTTP.
     O terminal no rodapé mostra a <strong>requisição exata</strong> (<code>GET /v1/…</code>), o
-    comando equivalente na CLI <code>bao</code>, quem fez a chamada (qual token) e quanto tempo levou.
+    comando equivalente na CLI <code>bao</code>, quem fez a chamada (qual token) e quanto tempo
+    levou.
   </p>
 </app-pagina-cabecalho>
 
@@ -12,8 +13,14 @@
       <strong>Experimente</strong>
       <ol>
         <li>Veja abaixo o estado do servidor: inicializado, deslacrado, armazenamento Raft.</li>
-        <li>Clique em <em>Reaplicar configuração do lab</em> e acompanhe no terminal as ~30 chamadas que montam engines, políticas, AppRole e CA.</li>
-        <li>Abra <a routerLink="/selo">Selo e deslacre</a>, sele o cofre e volte aqui: tudo passa a responder 503.</li>
+        <li>
+          Clique em <em>Reaplicar configuração do lab</em> e acompanhe no terminal as ~30 chamadas
+          que montam engines, políticas, AppRole e CA.
+        </li>
+        <li>
+          Abra <a routerLink="/selo">Selo e deslacre</a>, sele o cofre e volte aqui: tudo passa a
+          responder 503.
+        </li>
         <li>Siga o roteiro: KV → Transit → Database → PKI → Políticas → AppRole → Auditoria.</li>
       </ol>
     </div>
@@ -23,28 +30,48 @@
         <h2 class="painel__titulo" id="titulo-servidor">
           Servidor agora <span class="fraco mono">sys/seal-status</span>
         </h2>
-        <button type="button" class="botao botao--mini" (click)="carregar()" [disabled]="carregando()">
+        <button
+          type="button"
+          class="botao botao--mini"
+          (click)="carregar()"
+          [disabled]="carregando()"
+        >
           {{ carregando() ? 'Lendo…' : 'Atualizar' }}
         </button>
       </div>
 
       @if (status(); as s) {
         <dl class="metricas">
-          <div><dt>Versão</dt><dd>{{ s.versao }}</dd></div>
-          <div><dt>Armazenamento</dt><dd>{{ s.armazenamento }}</dd></div>
-          <div><dt>Selo</dt><dd>{{ s.tipoSelo }} {{ s.limite }}/{{ s.totalChaves }}</dd></div>
-          <div><dt>Inicializado</dt><dd>{{ s.inicializado ? 'sim' : 'não' }}</dd></div>
+          <div>
+            <dt>Versão</dt>
+            <dd>{{ s.versao }}</dd>
+          </div>
+          <div>
+            <dt>Armazenamento</dt>
+            <dd>{{ s.armazenamento }}</dd>
+          </div>
+          <div>
+            <dt>Selo</dt>
+            <dd>{{ s.tipoSelo }} {{ s.limite }}/{{ s.totalChaves }}</dd>
+          </div>
+          <div>
+            <dt>Inicializado</dt>
+            <dd>{{ s.inicializado ? 'sim' : 'não' }}</dd>
+          </div>
           <div>
             <dt>Selado</dt>
             <dd [class.estado-selado]="s.selado">{{ s.selado ? 'sim — cofre fechado' : 'não' }}</dd>
           </div>
-          <div><dt>Cluster</dt><dd class="pequeno">{{ s.nomeCluster ?? '—' }}</dd></div>
+          <div>
+            <dt>Cluster</dt>
+            <dd class="pequeno">{{ s.nomeCluster ?? '—' }}</dd>
+          </div>
         </dl>
 
         @if (s.selado) {
           <p class="aviso-msg">
-            O OpenBao está selado: ele não consegue ler nada do disco até receber {{ s.limite }} partes da
-            chave raiz. <a routerLink="/selo">Deslacrar agora</a>.
+            O OpenBao está selado: ele não consegue ler nada do disco até receber
+            {{ s.limite }} partes da chave raiz. <a routerLink="/selo">Deslacrar agora</a>.
           </p>
         } @else {
           <div class="tres-colunas">
@@ -95,18 +122,37 @@
       }
 
       <div class="acoes acoes--rodape">
-        <button type="button" class="botao botao--primario" (click)="preparar()" [disabled]="ocupado()">
+        <button
+          type="button"
+          class="botao botao--primario"
+          (click)="preparar()"
+          [disabled]="ocupado()"
+        >
           {{ ocupado() ? 'Trabalhando…' : 'Reaplicar configuração do lab' }}
         </button>
         @if (confirmandoRecriar()) {
-          <button type="button" class="botao botao--perigo-cheio" (click)="recriar()" [disabled]="ocupado()">
+          <button
+            type="button"
+            class="botao botao--perigo-cheio"
+            (click)="recriar()"
+            [disabled]="ocupado()"
+          >
             Confirmar: apagar tudo e recriar
           </button>
-          <button type="button" class="botao botao--fantasma" (click)="confirmandoRecriar.set(false)">
+          <button
+            type="button"
+            class="botao botao--fantasma"
+            (click)="confirmandoRecriar.set(false)"
+          >
             Cancelar
           </button>
         } @else {
-          <button type="button" class="botao botao--perigo" (click)="recriar()" [disabled]="ocupado()">
+          <button
+            type="button"
+            class="botao botao--perigo"
+            (click)="recriar()"
+            [disabled]="ocupado()"
+          >
             Recriar do zero
           </button>
         }
@@ -130,7 +176,8 @@
                     class="badge"
                     [class.badge--ok]="passo.situacao === 'CRIADO'"
                     [class.badge--alerta]="passo.situacao === 'ATUALIZADO'"
-                  >{{ rotuloSituacao[passo.situacao] }}</span>
+                    >{{ rotuloSituacao[passo.situacao] }}</span
+                  >
                   {{ passo.descricao }}
                 </li>
               }
@@ -150,18 +197,24 @@
       <p class="painel__nota">
         O mesmo servidor atende o terminal deste lab, a CLI <code>bao</code> dentro do container e a
         interface web nativa em
-        <a href="http://localhost:28200/ui" target="_blank" rel="noopener">http://localhost:28200/ui</a>
+        <a href="http://localhost:28200/ui" target="_blank" rel="noopener"
+          >http://localhost:28200/ui</a
+        >
         (entre com o token raiz).
       </p>
       @if (credenciais(); as c) {
         <dl class="pares credenciais">
           <dt>Token raiz</dt>
           <dd class="linha-token">
-            <span class="valor-secreto">{{ tokenVisivel() ? c.tokenRaiz : mascarar(c.tokenRaiz) }}</span>
+            <span class="valor-secreto">{{
+              tokenVisivel() ? c.tokenRaiz : mascarar(c.tokenRaiz)
+            }}</span>
             <app-botao-copiar [texto]="c.tokenRaiz" rotulo="Copiar o token raiz" />
           </dd>
           <dt>API</dt>
-          <dd><code>{{ c.enderecoApi }}</code></dd>
+          <dd>
+            <code>{{ c.enderecoApi }}</code>
+          </dd>
         </dl>
         @if (tokenVisivel()) {
           <pre class="bloco-codigo">{{ c.comandos.join('\n') }}</pre>
@@ -204,10 +257,22 @@
 
     <h3>O que ele resolve</h3>
     <ul>
-      <li><strong>Segredos estáticos</strong> versionados (KV), em vez de senhas em arquivos <code>.env</code>.</li>
-      <li><strong>Segredos dinâmicos</strong>: um usuário de banco novo a cada pedido, que expira sozinho.</li>
-      <li><strong>Criptografia como serviço</strong> (Transit): a aplicação cifra sem nunca ver a chave.</li>
-      <li><strong>PKI</strong>: uma autoridade certificadora interna emitindo certificados de vida curta.</li>
+      <li>
+        <strong>Segredos estáticos</strong> versionados (KV), em vez de senhas em arquivos
+        <code>.env</code>.
+      </li>
+      <li>
+        <strong>Segredos dinâmicos</strong>: um usuário de banco novo a cada pedido, que expira
+        sozinho.
+      </li>
+      <li>
+        <strong>Criptografia como serviço</strong> (Transit): a aplicação cifra sem nunca ver a
+        chave.
+      </li>
+      <li>
+        <strong>PKI</strong>: uma autoridade certificadora interna emitindo certificados de vida
+        curta.
+      </li>
       <li><strong>Identidade e políticas</strong>: quem pode o quê, em qual caminho.</li>
       <li><strong>Auditoria</strong> de cada requisição.</li>
     </ul>
@@ -215,8 +280,8 @@
     <h3>Tudo é uma API HTTP</h3>
     <p>
       Cada recurso é um caminho sob <code>/v1</code>: <code>secret/</code>, <code>transit/</code>,
-      <code>sys/</code>, <code>auth/</code>. A CLI <code>bao</code> e a UI web são apenas clientes dessa
-      API. Por isso o terminal mostra as duas formas lado a lado.
+      <code>sys/</code>, <code>auth/</code>. A CLI <code>bao</code> e a UI web são apenas clientes
+      dessa API. Por isso o terminal mostra as duas formas lado a lado.
     </p>
 
     <h3>Selado × deslacrado</h3>

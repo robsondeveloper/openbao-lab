@@ -1,7 +1,8 @@
 <app-pagina-cabecalho tipo="transit" caminho="transit/" titulo="Criptografia como serviço">
   <p>
-    A aplicação manda o dado, o OpenBao devolve o texto cifrado — e <strong>não guarda nada</strong>.
-    A chave nunca sai do cofre: quem rouba o banco da aplicação leva só textos <code>vault:v1:…</code>
+    A aplicação manda o dado, o OpenBao devolve o texto cifrado — e
+    <strong>não guarda nada</strong>. A chave nunca sai do cofre: quem rouba o banco da aplicação
+    leva só textos <code>vault:v1:…</code>
     que não servem para nada sem permissão de decifrar.
   </p>
 </app-pagina-cabecalho>
@@ -11,9 +12,15 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Cifre o número do cartão com <code>lab-pagamentos</code>: o resultado começa com <code>vault:v1:</code>.</li>
+        <li>
+          Cifre o número do cartão com <code>lab-pagamentos</code>: o resultado começa com
+          <code>vault:v1:</code>.
+        </li>
         <li>Rotacione a chave e cifre de novo: agora <code>vault:v2:</code>. Os dois decifram.</li>
-        <li>Volte o texto antigo no campo de decifrar e use <em>Rewrap</em>: vira v2 sem o texto aberto aparecer.</li>
+        <li>
+          Volte o texto antigo no campo de decifrar e use <em>Rewrap</em>: vira v2 sem o texto
+          aberto aparecer.
+        </li>
         <li>Mude a versão mínima para 2 e tente decifrar um texto v1: negado.</li>
         <li>Assine uma mensagem com <code>lab-assinatura</code>, altere uma letra e verifique.</li>
       </ol>
@@ -31,7 +38,11 @@
               <div class="chave-card__topo">
                 <strong class="mono">{{ chave.nome }}</strong>
                 <span class="badge badge--tipo">{{ chave.tipo }}</span>
-                <span class="badge">{{ chave.suportaCriptografia ? 'cifra' : '' }}{{ chave.suportaCriptografia && chave.suportaAssinatura ? ' + ' : '' }}{{ chave.suportaAssinatura ? 'assina' : '' }}</span>
+                <span class="badge"
+                  >{{ chave.suportaCriptografia ? 'cifra' : ''
+                  }}{{ chave.suportaCriptografia && chave.suportaAssinatura ? ' + ' : ''
+                  }}{{ chave.suportaAssinatura ? 'assina' : '' }}</span
+                >
               </div>
               <ol class="versoes-chave" [attr.aria-label]="'Versões de ' + chave.nome">
                 @for (v of chave.versoes; track v.versao) {
@@ -51,20 +62,34 @@
                 }
               </ol>
               <div class="acoes">
-                <button type="button" class="botao botao--mini" (click)="rotacionar(chave.nome)">Rotacionar</button>
+                <button type="button" class="botao botao--mini" (click)="rotacionar(chave.nome)">
+                  Rotacionar
+                </button>
                 <label class="campo campo-inline">
                   <span>Versão mínima</span>
                   <select (change)="mudarVersaoMinima(chave.nome, $event)">
                     @for (n of versoesAte(chave); track n) {
-                      <option [value]="n" [selected]="n === chave.versaoMinimaDecriptacao">v{{ n }}</option>
+                      <option [value]="n" [selected]="n === chave.versaoMinimaDecriptacao">
+                        v{{ n }}
+                      </option>
                     }
                   </select>
                 </label>
-                <button type="button" class="botao botao--mini botao--perigo" (click)="excluir(chave.nome)">
+                <button
+                  type="button"
+                  class="botao botao--mini botao--perigo"
+                  (click)="excluir(chave.nome)"
+                >
                   {{ confirmandoExclusao() === chave.nome ? 'Confirmar exclusão' : 'Excluir' }}
                 </button>
                 @if (confirmandoExclusao() === chave.nome) {
-                  <button type="button" class="botao botao--mini botao--fantasma" (click)="confirmandoExclusao.set(null)">Cancelar</button>
+                  <button
+                    type="button"
+                    class="botao botao--mini botao--fantasma"
+                    (click)="confirmandoExclusao.set(null)"
+                  >
+                    Cancelar
+                  </button>
                 }
               </div>
             </li>
@@ -144,14 +169,19 @@
           <p class="resultado__rotulo">Devolvido</p>
           <p class="cifrado">
             @if (partesCifradoAtual(); as p) {
-              <span class="cifrado__prefixo">{{ p.prefixo }}:</span><mark class="cifrado__versao">v{{ p.versao }}</mark><span class="cifrado__prefixo">:</span>{{ p.restante }}
+              <span class="cifrado__prefixo">{{ p.prefixo }}:</span
+              ><mark class="cifrado__versao">v{{ p.versao }}</mark
+              ><span class="cifrado__prefixo">:</span>{{ p.restante }}
             } @else {
               {{ c.textoCifrado }}
             }
           </p>
           <div class="acoes">
             <app-botao-copiar [texto]="c.textoCifrado" rotulo="Copiar o texto cifrado" />
-            <span class="painel__nota">Cifrado com a versão {{ c.versaoChave }}. Cifre de novo: o resultado muda (nonce aleatório).</span>
+            <span class="painel__nota"
+              >Cifrado com a versão {{ c.versaoChave }}. Cifre de novo: o resultado muda (nonce
+              aleatório).</span
+            >
           </div>
         </div>
       }
@@ -159,11 +189,22 @@
       <form class="decifrar" (submit)="decifrar($event)" novalidate>
         <label class="campo">
           <span>Texto cifrado</span>
-          <textarea rows="2" class="textarea-mono" [formField]="decifraForm.textoCifrado"></textarea>
+          <textarea
+            rows="2"
+            class="textarea-mono"
+            [formField]="decifraForm.textoCifrado"
+          ></textarea>
         </label>
         <div class="acoes">
           <button type="submit" class="botao botao--tipo">decrypt</button>
-          <button type="button" class="botao" (click)="recriptografar()" [disabled]="!decifra().textoCifrado">rewrap</button>
+          <button
+            type="button"
+            class="botao"
+            (click)="recriptografar()"
+            [disabled]="!decifra().textoCifrado"
+          >
+            rewrap
+          </button>
           @if (versaoDoCifrado(); as v) {
             <span class="badge">versão v{{ v }}</span>
           }
@@ -178,13 +219,20 @@
         @if (decifrado(); as d) {
           <dl class="pares resultado">
             <dt>base64</dt>
-            <dd><code>{{ d.textoPlanoBase64 }}</code></dd>
+            <dd>
+              <code>{{ d.textoPlanoBase64 }}</code>
+            </dd>
             <dt>texto</dt>
-            <dd><strong>{{ d.textoPlano }}</strong></dd>
+            <dd>
+              <strong>{{ d.textoPlano }}</strong>
+            </dd>
           </dl>
         }
         @if (reembrulhado(); as r) {
-          <p class="ok-msg">Rewrap feito: agora o texto está na versão {{ r.versaoChave }} — o OpenBao nunca devolveu o texto aberto.</p>
+          <p class="ok-msg">
+            Rewrap feito: agora o texto está na versão {{ r.versaoChave }} — o OpenBao nunca
+            devolveu o texto aberto.
+          </p>
         }
       </div>
     </section>
@@ -196,7 +244,9 @@
           <span>Chave</span>
           <select (change)="escolher('assinatura', $event)">
             @for (c of chavesAssinar(); track c.nome) {
-              <option [value]="c.nome" [selected]="c.nome === chaveAssinatura()">{{ c.nome }}</option>
+              <option [value]="c.nome" [selected]="c.nome === chaveAssinatura()">
+                {{ c.nome }}
+              </option>
             }
           </select>
         </label>
@@ -208,17 +258,32 @@
         </label>
         <label class="campo">
           <span>Assinatura</span>
-          <textarea rows="2" class="textarea-mono" [formField]="assinaturaForm.assinatura"></textarea>
+          <textarea
+            rows="2"
+            class="textarea-mono"
+            [formField]="assinaturaForm.assinatura"
+          ></textarea>
         </label>
         <div class="acoes">
           <button type="submit" class="botao botao--tipo">sign</button>
-          <button type="button" class="botao" (click)="verificar()" [disabled]="!assinaturaModelo().assinatura">verify</button>
+          <button
+            type="button"
+            class="botao"
+            (click)="verificar()"
+            [disabled]="!assinaturaModelo().assinatura"
+          >
+            verify
+          </button>
         </div>
       </form>
       <div aria-live="polite">
         @if (verificacao() !== null) {
           <p [class]="verificacao() ? 'ok-msg' : 'erro-msg'">
-            {{ verificacao() ? '✔ Assinatura válida: a mensagem não foi alterada.' : '✘ Assinatura inválida: mensagem ou assinatura foram alteradas.' }}
+            {{
+              verificacao()
+                ? '✔ Assinatura válida: a mensagem não foi alterada.'
+                : '✘ Assinatura inválida: mensagem ou assinatura foram alteradas.'
+            }}
           </p>
         }
       </div>
@@ -243,17 +308,25 @@
 
     <h3>Versões e rotação</h3>
     <p>
-      <code>vault:v2:…</code> diz qual versão da chave cifrou o dado. Rotacionar cria a v3, que passa
-      a cifrar; v1 e v2 continuam decifrando. Com <code>min_decryption_version</code> você aposenta
-      versões antigas depois de reprocessar os dados com <strong>rewrap</strong> — que troca a
-      versão sem nunca expor o texto aberto, então pode rodar num job de baixo privilégio.
+      <code>vault:v2:…</code> diz qual versão da chave cifrou o dado. Rotacionar cria a v3, que
+      passa a cifrar; v1 e v2 continuam decifrando. Com <code>min_decryption_version</code> você
+      aposenta versões antigas depois de reprocessar os dados com <strong>rewrap</strong> — que
+      troca a versão sem nunca expor o texto aberto, então pode rodar num job de baixo privilégio.
     </p>
 
     <h3>Outras opções</h3>
     <ul>
-      <li><strong>derived</strong> + <code>context</code>: uma chave derivada por cliente/tenant.</li>
-      <li><strong>convergent</strong>: o mesmo texto gera o mesmo cifrado (permite busca por igualdade, revela repetição).</li>
-      <li><strong>datakey</strong>: o OpenBao gera uma chave para você cifrar arquivos grandes localmente (envelope encryption).</li>
+      <li>
+        <strong>derived</strong> + <code>context</code>: uma chave derivada por cliente/tenant.
+      </li>
+      <li>
+        <strong>convergent</strong>: o mesmo texto gera o mesmo cifrado (permite busca por
+        igualdade, revela repetição).
+      </li>
+      <li>
+        <strong>datakey</strong>: o OpenBao gera uma chave para você cifrar arquivos grandes
+        localmente (envelope encryption).
+      </li>
     </ul>
 
     <app-tabela-endpoints [endpoints]="endpoints" />

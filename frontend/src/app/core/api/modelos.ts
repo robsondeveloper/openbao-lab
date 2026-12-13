@@ -154,11 +154,7 @@ export interface Metadados {
 
 // ---------- Transit ----------
 export type TipoChaveTransit =
-  | 'aes256-gcm96'
-  | 'chacha20-poly1305'
-  | 'ed25519'
-  | 'ecdsa-p256'
-  | 'rsa-2048';
+  'aes256-gcm96' | 'chacha20-poly1305' | 'ed25519' | 'ecdsa-p256' | 'rsa-2048';
 
 export interface VersaoChave {
   versao: number;

@@ -11,10 +11,15 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Grave <code>lab/app/config</code> duas vezes, mudando a senha: surgem as versões 1 e 2.</li>
+        <li>
+          Grave <code>lab/app/config</code> duas vezes, mudando a senha: surgem as versões 1 e 2.
+        </li>
         <li>Abra o segredo e leia a versão 1 pelo seletor.</li>
         <li>Exclua a versão 2 (soft delete) e restaure. Depois destrua a 1: ela não volta mais.</li>
-        <li>Clique em <em>Editar (com CAS)</em>, mude o CAS para um número errado e grave: o OpenBao recusa.</li>
+        <li>
+          Clique em <em>Editar (com CAS)</em>, mude o CAS para um número errado e grave: o OpenBao
+          recusa.
+        </li>
       </ol>
     </div>
 
@@ -22,7 +27,9 @@
       <section class="painel" aria-labelledby="titulo-lista">
         <div class="painel__topo">
           <h2 class="painel__titulo" id="titulo-lista">Segredos em <code>secret/</code></h2>
-          <button type="button" class="botao botao--mini" (click)="carregarLista()">Atualizar</button>
+          <button type="button" class="botao botao--mini" (click)="carregarLista()">
+            Atualizar
+          </button>
         </div>
         @if (lista(); as itens) {
           @if (itens.length) {
@@ -36,10 +43,13 @@
                     (click)="abrir(item.caminho)"
                   >
                     <span class="arvore__caminho">
-                      <span class="fraco">{{ partes(item.caminho).pasta }}</span><strong>{{ partes(item.caminho).nome }}</strong>
+                      <span class="fraco">{{ partes(item.caminho).pasta }}</span><strong>{{
+                        partes(item.caminho).nome
+                      }}</strong>
                     </span>
                     <span class="arvore__meta">
-                      v{{ item.versaoAtual }} · {{ item.totalVersoes }} {{ item.totalVersoes === 1 ? 'versão' : 'versões' }}
+                      v{{ item.versaoAtual }} · {{ item.totalVersoes }}
+                      {{ item.totalVersoes === 1 ? 'versão' : 'versões' }}
                       @if (item.excluido) {
                         <span class="badge badge--alerta">atual excluída</span>
                       }
@@ -83,14 +93,33 @@
               <div class="par">
                 <label class="campo">
                   <span class="sr-only">Chave {{ $index + 1 }}</span>
-                  <input type="text" placeholder="chave" autocomplete="off" [value]="par.chave" (input)="alterarPar(par.id, 'chave', $event)" />
+                  <input
+                    type="text"
+                    placeholder="chave"
+                    autocomplete="off"
+                    [value]="par.chave"
+                    (input)="alterarPar(par.id, 'chave', $event)"
+                  />
                 </label>
                 <span aria-hidden="true">=</span>
                 <label class="campo">
                   <span class="sr-only">Valor {{ $index + 1 }}</span>
-                  <input type="text" placeholder="valor" autocomplete="off" [value]="par.valor" (input)="alterarPar(par.id, 'valor', $event)" />
+                  <input
+                    type="text"
+                    placeholder="valor"
+                    autocomplete="off"
+                    [value]="par.valor"
+                    (input)="alterarPar(par.id, 'valor', $event)"
+                  />
                 </label>
-                <button type="button" class="botao-icone" (click)="removerPar(par.id)" [attr.aria-label]="'Remover o par ' + ($index + 1)">✕</button>
+                <button
+                  type="button"
+                  class="botao-icone"
+                  (click)="removerPar(par.id)"
+                  [attr.aria-label]="'Remover o par ' + ($index + 1)"
+                >
+                  ✕
+                </button>
               </div>
             }
             <button type="button" class="botao botao--mini" (click)="adicionarPar()">+ par</button>
@@ -117,7 +146,9 @@
           @for (problema of edicaoForm.cas().errors(); track problema.kind) {
             <p class="erro-campo">{{ problema.message }}</p>
           }
-          <p class="painel__nota">CAS 0 = só grava se o segredo ainda não existir; CAS N = só se a versão atual for N.</p>
+          <p class="painel__nota">
+            CAS 0 = só grava se o segredo ainda não existir; CAS N = só se a versão atual for N.
+          </p>
         </form>
       </section>
     </div>
@@ -134,7 +165,9 @@
     <section class="painel" aria-labelledby="titulo-segredo">
       @if (metadados(); as m) {
         <div class="painel__topo">
-          <h2 class="painel__titulo" id="titulo-segredo"><code>secret/{{ m.caminho }}</code></h2>
+          <h2 class="painel__titulo" id="titulo-segredo">
+            <code>secret/{{ m.caminho }}</code>
+          </h2>
           <div class="acoes">
             <label class="campo seletor-versao">
               <span>Versão</span>
@@ -146,7 +179,12 @@
                 }
               </select>
             </label>
-            <button type="button" class="botao botao--mini" (click)="editarAtual()" [disabled]="!segredo()?.dados">
+            <button
+              type="button"
+              class="botao botao--mini"
+              (click)="editarAtual()"
+              [disabled]="!segredo()?.dados"
+            >
               Editar (com CAS)
             </button>
           </div>
@@ -155,21 +193,40 @@
         @if (segredo(); as s) {
           @if (s.dados) {
             <table class="tabela">
-              <caption class="sr-only">Dados da versão {{ s.versao }}</caption>
+              <caption class="sr-only">
+                Dados da versão
+                {{
+                  s.versao
+                }}
+              </caption>
               <thead>
-                <tr><th scope="col">Chave</th><th scope="col">Valor</th></tr>
+                <tr>
+                  <th scope="col">Chave</th>
+                  <th scope="col">Valor</th>
+                </tr>
               </thead>
               <tbody>
                 @for (par of paresSegredo(); track par[0]) {
-                  <tr><td><code>{{ par[0] }}</code></td><td class="valor">{{ par[1] }}</td></tr>
+                  <tr>
+                    <td>
+                      <code>{{ par[0] }}</code>
+                    </td>
+                    <td class="valor">{{ par[1] }}</td>
+                  </tr>
                 }
               </tbody>
             </table>
-            <p class="painel__nota">Versão {{ s.versao }}, criada em {{ s.criadoEm | date: 'dd/MM HH:mm:ss' }}.</p>
+            <p class="painel__nota">
+              Versão {{ s.versao }}, criada em {{ s.criadoEm | date: 'dd/MM HH:mm:ss' }}.
+            </p>
           } @else {
             <p class="aviso-msg">
-              A versão {{ s.versao }} está {{ s.destruido ? 'destruída: o conteúdo foi apagado para sempre' : 'excluída (soft delete): o conteúdo ainda existe e pode ser restaurado' }}.
-              O OpenBao respondeu 404 à leitura.
+              A versão {{ s.versao }} está
+              {{
+                s.destruido
+                  ? 'destruída: o conteúdo foi apagado para sempre'
+                  : 'excluída (soft delete): o conteúdo ainda existe e pode ser restaurado'
+              }}. O OpenBao respondeu 404 à leitura.
             </p>
           }
         }
@@ -184,17 +241,37 @@
                 [class.badge--ok]="v.estado === 'ATIVA'"
                 [class.badge--alerta]="v.estado === 'EXCLUIDA'"
                 [class.badge--perigo]="v.estado === 'DESTRUIDA'"
-              >{{ rotuloEstado[v.estado] }}</span>
-              <span class="versoes__data">{{ v.criadoEm | date: 'dd/MM HH:mm:ss' }}{{ v.versao === m.versaoAtual ? ' · atual' : '' }}</span>
+                >{{ rotuloEstado[v.estado] }}</span
+              >
+              <span class="versoes__data"
+                >{{ v.criadoEm | date: 'dd/MM HH:mm:ss'
+                }}{{ v.versao === m.versaoAtual ? ' · atual' : '' }}</span
+              >
               <span class="acoes">
                 @if (v.estado === 'ATIVA') {
-                  <button type="button" class="botao botao--mini" (click)="acaoVersao('excluir', v.versao)">Excluir</button>
+                  <button
+                    type="button"
+                    class="botao botao--mini"
+                    (click)="acaoVersao('excluir', v.versao)"
+                  >
+                    Excluir
+                  </button>
                 }
                 @if (v.estado === 'EXCLUIDA') {
-                  <button type="button" class="botao botao--mini" (click)="acaoVersao('restaurar', v.versao)">Restaurar</button>
+                  <button
+                    type="button"
+                    class="botao botao--mini"
+                    (click)="acaoVersao('restaurar', v.versao)"
+                  >
+                    Restaurar
+                  </button>
                 }
                 @if (v.estado !== 'DESTRUIDA') {
-                  <button type="button" class="botao botao--mini botao--perigo" (click)="acaoVersao('destruir', v.versao)">
+                  <button
+                    type="button"
+                    class="botao botao--mini botao--perigo"
+                    (click)="acaoVersao('destruir', v.versao)"
+                  >
                     {{ confirmandoDestruir() === v.versao ? 'Confirmar destruição' : 'Destruir' }}
                   </button>
                 }
@@ -204,19 +281,41 @@
         </ol>
 
         <dl class="metricas">
-          <div><dt>Versão atual</dt><dd>{{ m.versaoAtual }}</dd></div>
-          <div><dt>Mais antiga</dt><dd>{{ m.versaoMaisAntiga }}</dd></div>
-          <div><dt>max_versions</dt><dd>{{ m.maxVersoes || '10 (padrão)' }}</dd></div>
-          <div><dt>CAS obrigatório</dt><dd>{{ m.casObrigatorio ? 'sim' : 'não' }}</dd></div>
+          <div>
+            <dt>Versão atual</dt>
+            <dd>{{ m.versaoAtual }}</dd>
+          </div>
+          <div>
+            <dt>Mais antiga</dt>
+            <dd>{{ m.versaoMaisAntiga }}</dd>
+          </div>
+          <div>
+            <dt>max_versions</dt>
+            <dd>{{ m.maxVersoes || '10 (padrão)' }}</dd>
+          </div>
+          <div>
+            <dt>CAS obrigatório</dt>
+            <dd>{{ m.casObrigatorio ? 'sim' : 'não' }}</dd>
+          </div>
         </dl>
 
         <div class="acoes acoes--rodape">
           @if (confirmandoApagar()) {
-            <button type="button" class="botao botao--perigo-cheio" (click)="apagarTudo()">Confirmar: apagar tudo</button>
-            <button type="button" class="botao botao--fantasma" (click)="confirmandoApagar.set(false)">Cancelar</button>
+            <button type="button" class="botao botao--perigo-cheio" (click)="apagarTudo()">
+              Confirmar: apagar tudo
+            </button>
+            <button
+              type="button"
+              class="botao botao--fantasma"
+              (click)="confirmandoApagar.set(false)"
+            >
+              Cancelar
+            </button>
             <span class="painel__nota">Remove metadados e todas as versões, sem volta.</span>
           } @else {
-            <button type="button" class="botao botao--perigo" (click)="apagarTudo()">Apagar segredo inteiro</button>
+            <button type="button" class="botao botao--perigo" (click)="apagarTudo()">
+              Apagar segredo inteiro
+            </button>
           }
         </div>
       } @else {
@@ -232,30 +331,37 @@
     <h3>Dois prefixos para o mesmo segredo</h3>
     <p>
       No KV v2, o conteúdo fica em <code>secret/data/…</code> e o histórico em
-      <code>secret/metadata/…</code>. A CLI esconde isso: <code>bao kv get -mount=secret lab/app/config</code>
-      vira <code>GET /v1/secret/data/lab/app/config</code>. Nas políticas, porém, você escreve o caminho
+      <code>secret/metadata/…</code>. A CLI esconde isso:
+      <code>bao kv get -mount=secret lab/app/config</code> vira
+      <code>GET /v1/secret/data/lab/app/config</code>. Nas políticas, porém, você escreve o caminho
       real — esquecer o <code>data/</code> é o erro mais comum.
     </p>
 
     <h3>Versões</h3>
     <p>
-      Cada <code>kv put</code> cria a versão N+1 com o conjunto inteiro de pares (não é um merge; para
-      alterar só um campo existe <code>kv patch</code>). Por padrão ficam as 10 últimas versões
+      Cada <code>kv put</code> cria a versão N+1 com o conjunto inteiro de pares (não é um merge;
+      para alterar só um campo existe <code>kv patch</code>). Por padrão ficam as 10 últimas versões
       (<code>max_versions</code>).
     </p>
 
     <h3>Excluir × destruir</h3>
     <ul>
-      <li><strong>delete</strong> marca a versão como excluída (<code>deletion_time</code>): leituras dão 404, mas <code>undelete</code> traz de volta.</li>
-      <li><strong>destroy</strong> apaga o conteúdo da versão para sempre; só o registro nos metadados sobra.</li>
+      <li>
+        <strong>delete</strong> marca a versão como excluída (<code>deletion_time</code>): leituras
+        dão 404, mas <code>undelete</code> traz de volta.
+      </li>
+      <li>
+        <strong>destroy</strong> apaga o conteúdo da versão para sempre; só o registro nos metadados
+        sobra.
+      </li>
       <li><strong>metadata delete</strong> remove o caminho inteiro, com todas as versões.</li>
     </ul>
 
     <h3>Check-and-set (CAS)</h3>
     <p>
       Duas pessoas editam o mesmo segredo ao mesmo tempo: quem gravar por último apaga a mudança do
-      outro. Com <code>options.cas</code> a gravação só acontece se a versão atual for a esperada — é
-      o <em>optimistic locking</em> dos segredos.
+      outro. Com <code>options.cas</code> a gravação só acontece se a versão atual for a esperada —
+      é o <em>optimistic locking</em> dos segredos.
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />

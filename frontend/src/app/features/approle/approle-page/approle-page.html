@@ -12,7 +12,10 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Siga os passos em ordem: gere o <code>secret_id</code> embrulhado, consulte e abra o embrulho.</li>
+        <li>
+          Siga os passos em ordem: gere o <code>secret_id</code> embrulhado, consulte e abra o
+          embrulho.
+        </li>
         <li>Tente abrir o mesmo embrulho de novo: o OpenBao recusa — a abertura é única.</li>
         <li>Faça o login e use o token nas três ações do passo 5.</li>
         <li>Tente logar de novo com o mesmo <code>secret_id</code>: ele só vale para um login.</li>
@@ -25,29 +28,55 @@
 
     <ol class="passos">
       <li class="painel passo-card">
-        <h2 class="painel__titulo"><span class="passo" data-passo="1" aria-hidden="true"></span> O papel e o role_id</h2>
+        <h2 class="painel__titulo">
+          <span class="passo" data-passo="1" aria-hidden="true"></span> O papel e o role_id
+        </h2>
         @if (papel(); as p) {
           <dl class="pares">
             <dt>papel</dt>
-            <dd><code>auth/approle/role/{{ p.nome }}</code></dd>
+            <dd>
+              <code>auth/approle/role/{{ p.nome }}</code>
+            </dd>
             <dt>role_id</dt>
-            <dd class="linha-copia"><code class="valor-secreto">{{ p.roleId }}</code><app-botao-copiar [texto]="p.roleId" rotulo="Copiar o role_id" /></dd>
+            <dd class="linha-copia">
+              <code class="valor-secreto">{{ p.roleId }}</code><app-botao-copiar
+                [texto]="p.roleId"
+                rotulo="Copiar o role_id"
+              />
+            </dd>
             <dt>políticas</dt>
             <dd>{{ p.politicas.join(', ') }}</dd>
             <dt>token</dt>
-            <dd>TTL {{ formatarSegundos(p.ttlTokenSegundos) }}, máximo {{ formatarSegundos(p.ttlMaximoTokenSegundos) }}</dd>
+            <dd>
+              TTL {{ formatarSegundos(p.ttlTokenSegundos) }}, máximo
+              {{ formatarSegundos(p.ttlMaximoTokenSegundos) }}
+            </dd>
             <dt>secret_id</dt>
-            <dd>vale {{ formatarSegundos(p.ttlSecretIdSegundos) }} e {{ p.usosSecretId === 0 ? 'usos ilimitados' : p.usosSecretId + (p.usosSecretId === 1 ? ' login' : ' logins') }}</dd>
+            <dd>
+              vale {{ formatarSegundos(p.ttlSecretIdSegundos) }} e
+              {{
+                p.usosSecretId === 0
+                  ? 'usos ilimitados'
+                  : p.usosSecretId + (p.usosSecretId === 1 ? ' login' : ' logins')
+              }}
+            </dd>
           </dl>
-          <p class="painel__nota">O role_id é quase público: vai na configuração da aplicação, como um nome de usuário.</p>
+          <p class="painel__nota">
+            O role_id é quase público: vai na configuração da aplicação, como um nome de usuário.
+          </p>
         } @else if (!erro()) {
           <p class="vazio">Lendo o papel…</p>
         }
       </li>
 
       <li class="painel passo-card">
-        <h2 class="painel__titulo"><span class="passo" data-passo="2" aria-hidden="true"></span> Gerar o secret_id</h2>
-        <p>Quem faz isso é um “orquestrador confiável” (pipeline de deploy, Kubernetes, um operador), nunca a própria aplicação.</p>
+        <h2 class="painel__titulo">
+          <span class="passo" data-passo="2" aria-hidden="true"></span> Gerar o secret_id
+        </h2>
+        <p>
+          Quem faz isso é um “orquestrador confiável” (pipeline de deploy, Kubernetes, um operador),
+          nunca a própria aplicação.
+        </p>
         <form class="formulario" (submit)="gerar($event)" novalidate>
           <label class="campo-check">
             <input type="checkbox" [formField]="geracaoForm.embrulhar" />
@@ -59,7 +88,9 @@
               <input type="text" autocomplete="off" [formField]="geracaoForm.ttlEmbrulho" />
             </label>
           }
-          <button type="submit" class="botao botao--tipo" [disabled]="ocupado() || !papel()">Gerar secret_id</button>
+          <button type="submit" class="botao botao--tipo" [disabled]="ocupado() || !papel()">
+            Gerar secret_id
+          </button>
         </form>
         @if (geracaoForm.ttlEmbrulho().touched()) {
           @for (problema of geracaoForm.ttlEmbrulho().errors(); track problema.kind) {
@@ -76,7 +107,9 @@
               </p>
               <dl class="pares">
                 <dt>wrapping token</dt>
-                <dd><code class="valor-secreto">{{ e.token }}</code></dd>
+                <dd>
+                  <code class="valor-secreto">{{ e.token }}</code>
+                </dd>
                 <dt>expira em</dt>
                 <dd>
                   @if (ttlEmbrulho() > 0) {
@@ -86,35 +119,54 @@
                   }
                 </dd>
                 <dt>origem</dt>
-                <dd><code>{{ e.caminhoCriacao }}</code></dd>
+                <dd>
+                  <code>{{ e.caminhoCriacao }}</code>
+                </dd>
               </dl>
             </div>
           } @else if (secretIdDireto()) {
             <p class="aviso-msg">
-              Sem embrulho, o <code>secret_id</code> passou em texto aberto pelo backend e pelo terminal — qualquer
-              intermediário com acesso aos logs poderia copiá-lo. Já está preenchido no passo 4.
+              Sem embrulho, o <code>secret_id</code> passou em texto aberto pelo backend e pelo
+              terminal — qualquer intermediário com acesso aos logs poderia copiá-lo. Já está
+              preenchido no passo 4.
             </p>
           }
         </div>
       </li>
 
       <li class="painel passo-card" [class.passo-card--inativo]="!embrulho()">
-        <h2 class="painel__titulo"><span class="passo" data-passo="3" aria-hidden="true"></span> Conferir e abrir o embrulho</h2>
+        <h2 class="painel__titulo">
+          <span class="passo" data-passo="3" aria-hidden="true"></span> Conferir e abrir o embrulho
+        </h2>
         <p>
-          A aplicação recebe o wrapping token. Antes de abrir, confere com <code>lookup</code> se ele veio
-          mesmo de <code>…/secret-id</code>: se alguém o tivesse aberto no caminho, o <code>unwrap</code> falharia
-          — e isso é um alarme de interceptação.
+          A aplicação recebe o wrapping token. Antes de abrir, confere com <code>lookup</code> se
+          ele veio mesmo de <code>…/secret-id</code>: se alguém o tivesse aberto no caminho, o
+          <code>unwrap</code> falharia — e isso é um alarme de interceptação.
         </p>
         <div class="acoes">
-          <button type="button" class="botao" (click)="consultar()" [disabled]="ocupado() || !embrulho()">sys/wrapping/lookup</button>
-          <button type="button" class="botao botao--tipo" (click)="abrir()" [disabled]="ocupado() || !embrulho()">
+          <button
+            type="button"
+            class="botao"
+            (click)="consultar()"
+            [disabled]="ocupado() || !embrulho()"
+          >
+            sys/wrapping/lookup
+          </button>
+          <button
+            type="button"
+            class="botao botao--tipo"
+            (click)="abrir()"
+            [disabled]="ocupado() || !embrulho()"
+          >
             sys/wrapping/unwrap{{ aberturas() > 0 ? ' (de novo)' : '' }}
           </button>
         </div>
         <div aria-live="polite">
           @if (consulta(); as c) {
             <p class="ok-msg">
-              Lookup ok: criado em {{ c.criadoEm | date: 'HH:mm:ss' }} por <code>{{ c.caminhoCriacao }}</code>, TTL {{ formatarSegundos(c.ttlSegundos) }}. O conteúdo continua fechado.
+              Lookup ok: criado em {{ c.criadoEm | date: 'HH:mm:ss' }} por
+              <code>{{ c.caminhoCriacao }}</code>, TTL {{ formatarSegundos(c.ttlSegundos) }}. O
+              conteúdo continua fechado.
             </p>
           }
           @if (erroAbertura(); as mensagem) {
@@ -125,21 +177,38 @@
               }
             </p>
           } @else if (aberturas() === 1 && credenciais().secretId) {
-            <p class="ok-msg">Embrulho aberto: o secret_id foi para o passo 4. Tente abrir de novo para ver a recusa.</p>
+            <p class="ok-msg">
+              Embrulho aberto: o secret_id foi para o passo 4. Tente abrir de novo para ver a
+              recusa.
+            </p>
           }
         </div>
       </li>
 
       <li class="painel passo-card">
-        <h2 class="painel__titulo"><span class="passo" data-passo="4" aria-hidden="true"></span> Login</h2>
+        <h2 class="painel__titulo">
+          <span class="passo" data-passo="4" aria-hidden="true"></span> Login
+        </h2>
         <form class="login" (submit)="entrar($event)" novalidate>
           <label class="campo">
             <span>role_id</span>
-            <input type="text" class="mono" autocomplete="off" spellcheck="false" [formField]="loginForm.roleId" />
+            <input
+              type="text"
+              class="mono"
+              autocomplete="off"
+              spellcheck="false"
+              [formField]="loginForm.roleId"
+            />
           </label>
           <label class="campo">
             <span>secret_id</span>
-            <input type="text" class="mono" autocomplete="off" spellcheck="false" [formField]="loginForm.secretId" />
+            <input
+              type="text"
+              class="mono"
+              autocomplete="off"
+              spellcheck="false"
+              [formField]="loginForm.secretId"
+            />
           </label>
           @for (campo of [loginForm.roleId, loginForm.secretId]; track $index) {
             @if (campo().touched()) {
@@ -167,7 +236,9 @@
             <div class="caixa">
               <dl class="pares">
                 <dt>token</dt>
-                <dd><code class="valor-secreto">{{ l.token }}</code></dd>
+                <dd>
+                  <code class="valor-secreto">{{ l.token }}</code>
+                </dd>
                 <dt>políticas</dt>
                 <dd>{{ l.politicas.join(', ') }}</dd>
                 <dt>expira em</dt>
@@ -183,7 +254,8 @@
                   <dt>metadados</dt>
                   <dd>
                     @for (m of l.metadados | keyvalue; track m.key) {
-                      <code>{{ m.key }}={{ m.value }}</code>&nbsp;
+                      <code>{{ m.key }}={{ m.value }}</code
+                      >&nbsp;
                     }
                   </dd>
                 }
@@ -194,15 +266,28 @@
       </li>
 
       <li class="painel passo-card" [class.passo-card--inativo]="!login()">
-        <h2 class="painel__titulo"><span class="passo" data-passo="5" aria-hidden="true"></span> Usar o token</h2>
+        <h2 class="painel__titulo">
+          <span class="passo" data-passo="5" aria-hidden="true"></span> Usar o token
+        </h2>
         <p>A aplicação agora age com as permissões da política do papel — nada além.</p>
         <ul class="usos">
           @for (uso of usos; track uso.id) {
             <li>
-              <button type="button" class="botao" (click)="usar(uso)" [disabled]="ocupado() || !login()">{{ uso.rotulo }}</button>
+              <button
+                type="button"
+                class="botao"
+                (click)="usar(uso)"
+                [disabled]="ocupado() || !login()"
+              >
+                {{ uso.rotulo }}
+              </button>
               <code class="usos__caminho">{{ uso.operacao }} {{ uso.caminho }}</code>
               @if (resultadoDe(uso); as r) {
-                <span class="badge" [class.badge--ok]="r.permitido" [class.badge--perigo]="!r.permitido">
+                <span
+                  class="badge"
+                  [class.badge--ok]="r.permitido"
+                  [class.badge--perigo]="!r.permitido"
+                >
                   {{ r.permitido ? 'permitido' : 'negado' }} · {{ r.status }}
                 </span>
               } @else {
@@ -248,8 +333,9 @@
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
       Se <code>role_id</code> e <code>secret_id</code> ficam juntos no mesmo arquivo, o AppRole vira
-      só um usuário e senha comuns. Mantenha os dois em canais separados, o <code>secret_id</code>
-      com TTL curto e poucos usos, e restrinja a origem com <code>secret_id_bound_cidrs</code>.
+      só um usuário e senha comuns. Mantenha os dois em canais separados, o
+      <code>secret_id</code> com TTL curto e poucos usos, e restrinja a origem com
+      <code>secret_id_bound_cidrs</code>.
     </div>
   </aside>
 </div>

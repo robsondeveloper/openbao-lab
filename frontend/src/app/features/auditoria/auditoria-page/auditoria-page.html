@@ -12,15 +12,23 @@
       <strong>Experimente</strong>
       <ol>
         <li>Ligue a atualização automática e, em outra aba, leia um segredo na página KV.</li>
-        <li>Abra o evento e procure o campo <code>data</code> da resposta: os valores aparecem como <code>hmac-sha256:…</code>.</li>
-        <li>Calcule o HMAC de <code>S3nh&#64;-de-exemplo</code> abaixo e veja em quantas linhas ele aparece.</li>
+        <li>
+          Abra o evento e procure o campo <code>data</code> da resposta: os valores aparecem como
+          <code>hmac-sha256:…</code>.
+        </li>
+        <li>
+          Calcule o HMAC de <code>S3nh&#64;-de-exemplo</code> abaixo e veja em quantas linhas ele
+          aparece.
+        </li>
         <li>Filtre por <code>approle</code> depois de fazer um login AppRole.</li>
       </ol>
     </div>
 
     <section class="painel" aria-labelledby="titulo-eventos">
       <div class="painel__topo">
-        <h2 class="painel__titulo" id="titulo-eventos">Eventos recentes <span class="fraco mono">audit.log</span></h2>
+        <h2 class="painel__titulo" id="titulo-eventos">
+          Eventos recentes <span class="fraco mono">audit.log</span>
+        </h2>
         <label class="campo-check">
           <input type="checkbox" [checked]="automatico()" (change)="alternarAutomatico($event)" />
           <span>Atualizar a cada 3 s</span>
@@ -29,7 +37,12 @@
       <form class="formulario" (submit)="aplicar($event)" novalidate>
         <label class="campo campo--largo">
           <span>Filtro (trecho do caminho)</span>
-          <input type="search" placeholder="secret, transit, approle…" autocomplete="off" [formField]="filtrosForm.filtro" />
+          <input
+            type="search"
+            placeholder="secret, transit, approle…"
+            autocomplete="off"
+            [formField]="filtrosForm.filtro"
+          />
         </label>
         <label class="campo campo--curto">
           <span>Limite</span>
@@ -39,7 +52,9 @@
             }
           </select>
         </label>
-        <button type="submit" class="botao botao--tipo" [disabled]="carregando()">{{ carregando() ? 'Lendo…' : 'Atualizar' }}</button>
+        <button type="submit" class="botao botao--tipo" [disabled]="carregando()">
+          {{ carregando() ? 'Lendo…' : 'Atualizar' }}
+        </button>
       </form>
 
       @if (erro(); as mensagem) {
@@ -48,7 +63,8 @@
 
       @if (eventos(); as lista) {
         <p class="painel__nota resumo">
-          {{ lista.length }} {{ lista.length === 1 ? 'resposta' : 'respostas' }}, mais recentes primeiro
+          {{ lista.length }} {{ lista.length === 1 ? 'resposta' : 'respostas' }}, mais recentes
+          primeiro
           @if (atualizadoEm(); as t) {
             · lido às {{ t | date: 'HH:mm:ss' }}
           }
@@ -60,7 +76,9 @@
                 <details>
                   <summary>
                     <span class="eventos__hora mono">{{ ev.hora | date: 'HH:mm:ss' }}</span>
-                    <span class="eventos__op" [attr.data-classe]="classeOperacao(ev.operacao)">{{ ev.operacao }}</span>
+                    <span class="eventos__op" [attr.data-classe]="classeOperacao(ev.operacao)">{{
+                      ev.operacao
+                    }}</span>
                     <code class="eventos__caminho">{{ ev.caminho || '—' }}</code>
                     <span class="eventos__quem">{{ ev.identidade || '—' }}</span>
                     @if (ev.erro) {
@@ -73,9 +91,13 @@
                     <dt>políticas</dt>
                     <dd>{{ ev.politicas.join(', ') || '—' }}</dd>
                     <dt>origem</dt>
-                    <dd><code>{{ ev.enderecoRemoto || '—' }}</code></dd>
+                    <dd>
+                      <code>{{ ev.enderecoRemoto || '—' }}</code>
+                    </dd>
                     <dt>token</dt>
-                    <dd><code class="chave">{{ ev.tokenHmac || '—' }}</code></dd>
+                    <dd>
+                      <code class="chave">{{ ev.tokenHmac || '—' }}</code>
+                    </dd>
                     @if (ev.erro) {
                       <dt>erro</dt>
                       <dd class="texto-erro">{{ ev.erro }}</dd>
@@ -119,9 +141,13 @@
         @if (hash(); as h) {
           <dl class="pares resultado-hash">
             <dt>valor</dt>
-            <dd><code>{{ h.valor }}</code></dd>
+            <dd>
+              <code>{{ h.valor }}</code>
+            </dd>
             <dt>HMAC</dt>
-            <dd><code class="chave">{{ h.hmac }}</code></dd>
+            <dd>
+              <code class="chave">{{ h.hmac }}</code>
+            </dd>
             <dt>ocorrências</dt>
             <dd>
               <span class="badge" [class.badge--alerta]="h.ocorrencias > 0">

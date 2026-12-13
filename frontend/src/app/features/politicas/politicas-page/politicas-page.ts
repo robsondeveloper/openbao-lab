@@ -1,12 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, min, pattern, required, submit } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
-import {
-  OperacaoTeste,
-  TesteAcesso,
-  TokenCriado,
-  TokenResumo,
-} from '../../../core/api/modelos';
+import { OperacaoTeste, TesteAcesso, TokenCriado, TokenResumo } from '../../../core/api/modelos';
 import { mensagemDeErro } from '../../../core/util/erros';
 import { formatarJson, formatarSegundos } from '../../../core/util/formatos';
 import { BotaoCopiar } from '../../../shared/ui/botao-copiar/botao-copiar';
@@ -85,10 +80,25 @@ path "secret/data/lab/app/config" {
 ];
 
 const EXEMPLOS: Exemplo[] = [
-  { rotulo: 'Ler lab/app/config', operacao: 'LER', caminho: 'secret/data/lab/app/config', corpo: '' },
+  {
+    rotulo: 'Ler lab/app/config',
+    operacao: 'LER',
+    caminho: 'secret/data/lab/app/config',
+    corpo: '',
+  },
   { rotulo: 'Listar lab/app', operacao: 'LISTAR', caminho: 'secret/metadata/lab/app', corpo: '' },
-  { rotulo: 'Gravar lab/app/config', operacao: 'ESCREVER', caminho: 'secret/data/lab/app/config', corpo: '{"data":{"usuario":"intruso"}}' },
-  { rotulo: 'Cifrar com Transit', operacao: 'ESCREVER', caminho: 'transit/encrypt/lab-pagamentos', corpo: '{"plaintext":"b2k="}' },
+  {
+    rotulo: 'Gravar lab/app/config',
+    operacao: 'ESCREVER',
+    caminho: 'secret/data/lab/app/config',
+    corpo: '{"data":{"usuario":"intruso"}}',
+  },
+  {
+    rotulo: 'Cifrar com Transit',
+    operacao: 'ESCREVER',
+    caminho: 'transit/encrypt/lab-pagamentos',
+    corpo: '{"plaintext":"b2k="}',
+  },
   { rotulo: 'Credencial de banco', operacao: 'LER', caminho: 'database/creds/leitura', corpo: '' },
   { rotulo: 'Ler a política root', operacao: 'LER', caminho: 'sys/policies/acl/root', corpo: '' },
 ];
@@ -174,14 +184,46 @@ export class PoliticasPage {
   protected readonly testando = signal(false);
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'LIST /v1/sys/policies/acl', cli: 'bao policy list', descricao: 'Nomes das políticas ACL.' },
-    { endpoint: 'GET /v1/sys/policies/acl/:nome', cli: 'bao policy read lab-leitor-app', descricao: 'O HCL de uma política.' },
-    { endpoint: 'PUT /v1/sys/policies/acl/:nome', cli: 'bao policy write lab-leitor-app politica.hcl', descricao: 'Cria ou substitui (vale na hora para tokens existentes).' },
-    { endpoint: 'DELETE /v1/sys/policies/acl/:nome', cli: 'bao policy delete lab-leitor-app', descricao: 'Remove a política.' },
-    { endpoint: 'POST /v1/auth/token/create', cli: 'bao token create -policy=lab-leitor-app -ttl=15m', descricao: 'Cria um token filho com as políticas escolhidas.' },
-    { endpoint: 'LIST /v1/auth/token/accessors', cli: 'bao list auth/token/accessors', descricao: 'Accessors de todos os tokens (o token em si não aparece).' },
-    { endpoint: 'POST /v1/auth/token/revoke-accessor', cli: 'bao token revoke -accessor <accessor>', descricao: 'Revoga um token (e os filhos) pelo accessor.' },
-    { endpoint: 'POST /v1/sys/capabilities-self', cli: 'bao token capabilities secret/data/lab/app/config', descricao: 'O que o token atual pode fazer num caminho.' },
+    {
+      endpoint: 'LIST /v1/sys/policies/acl',
+      cli: 'bao policy list',
+      descricao: 'Nomes das políticas ACL.',
+    },
+    {
+      endpoint: 'GET /v1/sys/policies/acl/:nome',
+      cli: 'bao policy read lab-leitor-app',
+      descricao: 'O HCL de uma política.',
+    },
+    {
+      endpoint: 'PUT /v1/sys/policies/acl/:nome',
+      cli: 'bao policy write lab-leitor-app politica.hcl',
+      descricao: 'Cria ou substitui (vale na hora para tokens existentes).',
+    },
+    {
+      endpoint: 'DELETE /v1/sys/policies/acl/:nome',
+      cli: 'bao policy delete lab-leitor-app',
+      descricao: 'Remove a política.',
+    },
+    {
+      endpoint: 'POST /v1/auth/token/create',
+      cli: 'bao token create -policy=lab-leitor-app -ttl=15m',
+      descricao: 'Cria um token filho com as políticas escolhidas.',
+    },
+    {
+      endpoint: 'LIST /v1/auth/token/accessors',
+      cli: 'bao list auth/token/accessors',
+      descricao: 'Accessors de todos os tokens (o token em si não aparece).',
+    },
+    {
+      endpoint: 'POST /v1/auth/token/revoke-accessor',
+      cli: 'bao token revoke -accessor <accessor>',
+      descricao: 'Revoga um token (e os filhos) pelo accessor.',
+    },
+    {
+      endpoint: 'POST /v1/sys/capabilities-self',
+      cli: 'bao token capabilities secret/data/lab/app/config',
+      descricao: 'O que o token atual pode fazer num caminho.',
+    },
   ];
 
   constructor() {
@@ -234,7 +276,9 @@ export class PoliticasPage {
         this.politica.set({ nome: r.dados.nome, hcl: r.dados.hcl });
         this.aberta.set(r.dados.nome);
         this.embutida.set(r.dados.embutida);
-        this.aviso.set(`Política ${nome} gravada. Tokens que já a usam passam a seguir a nova versão na hora.`);
+        this.aviso.set(
+          `Política ${nome} gravada. Tokens que já a usam passam a seguir a nova versão na hora.`,
+        );
         this.carregarPoliticas();
       });
       this.salvando.set(false);
@@ -305,7 +349,9 @@ export class PoliticasPage {
     void this.executar(async () => {
       await firstValueFrom(this.tokensApi.revogar(accessor));
       if (this.tokenCriado()?.accessor === accessor) {
-        this.aviso.set('Token revogado. Teste de novo: agora o OpenBao responde 403 para qualquer caminho.');
+        this.aviso.set(
+          'Token revogado. Teste de novo: agora o OpenBao responde 403 para qualquer caminho.',
+        );
       } else {
         this.aviso.set('Token revogado.');
       }

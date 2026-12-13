@@ -1,12 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import {
-  Metadados,
-  Remocao,
-  Resultado,
-  Segredo,
-  SegredoResumo,
-} from '../../core/api/modelos';
+import { Metadados, Remocao, Resultado, Segredo, SegredoResumo } from '../../core/api/modelos';
 
 export type AcaoVersao = 'excluir' | 'restaurar' | 'destruir';
 

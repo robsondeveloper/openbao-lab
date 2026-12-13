@@ -40,12 +40,37 @@ const METODOS: MetodoConsole[] = ['GET', 'POST', 'PUT', 'DELETE', 'LIST'];
 const EXEMPLOS: Exemplo[] = [
   { rotulo: 'Engines montadas', metodo: 'GET', caminho: 'sys/mounts', corpo: '' },
   { rotulo: 'Segredos em lab/', metodo: 'LIST', caminho: 'secret/metadata/lab', corpo: '' },
-  { rotulo: 'Política lab-leitor-app', metodo: 'GET', caminho: 'sys/policies/acl/lab-leitor-app', corpo: '' },
-  { rotulo: 'Minhas capacidades', metodo: 'POST', caminho: 'sys/capabilities-self', corpo: '{"paths":["secret/data/lab/app/config","sys/seal"]}' },
-  { rotulo: 'Leases de banco', metodo: 'LIST', caminho: 'sys/leases/lookup/database/creds/leitura', corpo: '' },
+  {
+    rotulo: 'Política lab-leitor-app',
+    metodo: 'GET',
+    caminho: 'sys/policies/acl/lab-leitor-app',
+    corpo: '',
+  },
+  {
+    rotulo: 'Minhas capacidades',
+    metodo: 'POST',
+    caminho: 'sys/capabilities-self',
+    corpo: '{"paths":["secret/data/lab/app/config","sys/seal"]}',
+  },
+  {
+    rotulo: 'Leases de banco',
+    metodo: 'LIST',
+    caminho: 'sys/leases/lookup/database/creds/leitura',
+    corpo: '',
+  },
   { rotulo: 'Quem sou eu', metodo: 'GET', caminho: 'auth/token/lookup-self', corpo: '' },
-  { rotulo: 'Bytes aleatórios', metodo: 'POST', caminho: 'sys/tools/random/32', corpo: '{"format":"hex"}' },
-  { rotulo: 'Hash SHA-256', metodo: 'POST', caminho: 'sys/tools/hash/sha2-256', corpo: '{"input":"b2xhIG11bmRv","format":"hex"}' },
+  {
+    rotulo: 'Bytes aleatórios',
+    metodo: 'POST',
+    caminho: 'sys/tools/random/32',
+    corpo: '{"format":"hex"}',
+  },
+  {
+    rotulo: 'Hash SHA-256',
+    metodo: 'POST',
+    caminho: 'sys/tools/hash/sha2-256',
+    corpo: '{"input":"b2xhIG11bmRv","format":"hex"}',
+  },
 ];
 
 @Component({
@@ -117,10 +142,26 @@ export class ConsolePage {
   protected readonly respostaFormatada = computed(() => formatarJson(this.resultado()?.resposta));
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'qualquer /v1/*', cli: 'bao read|write|list|delete <caminho>', descricao: 'Tudo no OpenBao é um caminho HTTP; a CLI só monta os pedidos.' },
-    { endpoint: 'GET /v1/sys/internal/specs/openapi', cli: 'bao read sys/internal/specs/openapi', descricao: 'A especificação OpenAPI das engines montadas.' },
-    { endpoint: 'POST /v1/sys/capabilities-self', cli: 'bao token capabilities <caminho>', descricao: 'O que o token pode fazer num caminho.' },
-    { endpoint: 'qualquer caminho + -output-curl-string', cli: 'bao kv get -output-curl-string -mount=secret lab/app/config', descricao: 'Mostra o curl equivalente a um comando da CLI.' },
+    {
+      endpoint: 'qualquer /v1/*',
+      cli: 'bao read|write|list|delete <caminho>',
+      descricao: 'Tudo no OpenBao é um caminho HTTP; a CLI só monta os pedidos.',
+    },
+    {
+      endpoint: 'GET /v1/sys/internal/specs/openapi',
+      cli: 'bao read sys/internal/specs/openapi',
+      descricao: 'A especificação OpenAPI das engines montadas.',
+    },
+    {
+      endpoint: 'POST /v1/sys/capabilities-self',
+      cli: 'bao token capabilities <caminho>',
+      descricao: 'O que o token pode fazer num caminho.',
+    },
+    {
+      endpoint: 'qualquer caminho + -output-curl-string',
+      cli: 'bao kv get -output-curl-string -mount=secret lab/app/config',
+      descricao: 'Mostra o curl equivalente a um comando da CLI.',
+    },
   ];
 
   protected usarExemplo(exemplo: Exemplo): void {

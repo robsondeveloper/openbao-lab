@@ -1,8 +1,9 @@
 <app-pagina-cabecalho tipo="database" caminho="database/" titulo="Credenciais dinâmicas">
   <p>
     Em vez de uma senha fixa do banco espalhada em arquivos de configuração, cada aplicação pede ao
-    OpenBao uma credencial <strong>nova</strong>. Ele cria um usuário no PostgreSQL na hora, com prazo
-    de validade (o <strong>lease</strong>), e o apaga quando o prazo acaba ou quando alguém revoga.
+    OpenBao uma credencial <strong>nova</strong>. Ele cria um usuário no PostgreSQL na hora, com
+    prazo de validade (o <strong>lease</strong>), e o apaga quando o prazo acaba ou quando alguém
+    revoga.
   </p>
 </app-pagina-cabecalho>
 
@@ -11,7 +12,10 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Gere uma credencial do papel <code>leitura</code> e veja o usuário <code>v-…</code> surgir na visão do DBA.</li>
+        <li>
+          Gere uma credencial do papel <code>leitura</code> e veja o usuário <code>v-…</code> surgir
+          na visão do DBA.
+        </li>
         <li>Teste o login: a consulta funciona, mas o INSERT é negado.</li>
         <li>Gere uma do papel <code>escrita</code> e teste de novo: agora o INSERT passa.</li>
         <li>Revogue o lease e teste o login outra vez: o usuário não existe mais.</li>
@@ -26,17 +30,40 @@
       </div>
       <div class="acoes">
         @for (papel of configuracao()?.papeis ?? []; track papel.nome) {
-          <button type="button" class="botao botao--tipo" (click)="gerar(papel.nome)" [disabled]="ocupado()">
+          <button
+            type="button"
+            class="botao botao--tipo"
+            (click)="gerar(papel.nome)"
+            [disabled]="ocupado()"
+          >
             Gerar credencial “{{ papel.nome }}”
           </button>
         } @empty {
-          <button type="button" class="botao botao--tipo" (click)="gerar('leitura')" [disabled]="ocupado()">Gerar credencial “leitura”</button>
-          <button type="button" class="botao botao--tipo" (click)="gerar('escrita')" [disabled]="ocupado()">Gerar credencial “escrita”</button>
+          <button
+            type="button"
+            class="botao botao--tipo"
+            (click)="gerar('leitura')"
+            [disabled]="ocupado()"
+          >
+            Gerar credencial “leitura”
+          </button>
+          <button
+            type="button"
+            class="botao botao--tipo"
+            (click)="gerar('escrita')"
+            [disabled]="ocupado()"
+          >
+            Gerar credencial “escrita”
+          </button>
         }
       </div>
 
       @if (credencial(); as c) {
-        <div class="credencial" [class.credencial--morta]="c.revogada || ttlCredencial() === 0" aria-live="polite">
+        <div
+          class="credencial"
+          [class.credencial--morta]="c.revogada || ttlCredencial() === 0"
+          aria-live="polite"
+        >
           <div class="credencial__topo">
             <span class="badge badge--tipo">papel {{ c.papel }}</span>
             @if (c.revogada) {
@@ -49,19 +76,51 @@
           </div>
           <dl class="pares">
             <dt>usuário</dt>
-            <dd class="linha-copia"><code class="valor-secreto">{{ c.usuario }}</code><app-botao-copiar [texto]="c.usuario" rotulo="Copiar o usuário" /></dd>
+            <dd class="linha-copia">
+              <code class="valor-secreto">{{ c.usuario }}</code><app-botao-copiar
+                [texto]="c.usuario"
+                rotulo="Copiar o usuário"
+              />
+            </dd>
             <dt>senha</dt>
-            <dd class="linha-copia"><code class="valor-secreto">{{ c.senha }}</code><app-botao-copiar [texto]="c.senha" rotulo="Copiar a senha" /></dd>
+            <dd class="linha-copia">
+              <code class="valor-secreto">{{ c.senha }}</code><app-botao-copiar
+                [texto]="c.senha"
+                rotulo="Copiar a senha"
+              />
+            </dd>
             <dt>lease_id</dt>
-            <dd><code class="chave">{{ c.leaseId }}</code></dd>
+            <dd>
+              <code class="chave">{{ c.leaseId }}</code>
+            </dd>
             <dt>duração</dt>
-            <dd>{{ formatarSegundos(c.duracaoSegundos) }} · {{ c.renovavel ? 'renovável' : 'não renovável' }} · emitida {{ c.emitidaEm | date: 'HH:mm:ss' }}</dd>
+            <dd>
+              {{ formatarSegundos(c.duracaoSegundos) }} ·
+              {{ c.renovavel ? 'renovável' : 'não renovável' }} · emitida
+              {{ c.emitidaEm | date: 'HH:mm:ss' }}
+            </dd>
           </dl>
           <div class="acoes">
-            <button type="button" class="botao" (click)="testar()" [disabled]="ocupado()">Testar login no Postgres</button>
+            <button type="button" class="botao" (click)="testar()" [disabled]="ocupado()">
+              Testar login no Postgres
+            </button>
             @if (!c.revogada) {
-              <button type="button" class="botao botao--mini" (click)="renovar(c.leaseId)" [disabled]="ocupado() || !c.renovavel">Renovar +5 min</button>
-              <button type="button" class="botao botao--mini botao--perigo" (click)="revogar(c.leaseId)" [disabled]="ocupado()">Revogar</button>
+              <button
+                type="button"
+                class="botao botao--mini"
+                (click)="renovar(c.leaseId)"
+                [disabled]="ocupado() || !c.renovavel"
+              >
+                Renovar +5 min
+              </button>
+              <button
+                type="button"
+                class="botao botao--mini botao--perigo"
+                (click)="revogar(c.leaseId)"
+                [disabled]="ocupado()"
+              >
+                Revogar
+              </button>
             }
           </div>
         </div>
@@ -71,25 +130,41 @@
         @if (teste(); as t) {
           <div class="teste" [attr.data-conectou]="t.conectou">
             <p class="teste__titulo">
-              {{ t.conectou ? '✔ Conectou como ' + t.usuarioAtual : '✘ Login recusado pelo Postgres' }}
+              {{
+                t.conectou ? '✔ Conectou como ' + t.usuarioAtual : '✘ Login recusado pelo Postgres'
+              }}
             </p>
             <p class="teste__msg">{{ t.mensagem }}</p>
             @if (t.produtos.length) {
               <table class="tabela">
-                <caption class="sr-only">Tabela produtos lida com a credencial dinâmica</caption>
+                <caption class="sr-only">
+                  Tabela produtos lida com a credencial dinâmica
+                </caption>
                 <thead>
-                  <tr><th scope="col">id</th><th scope="col">nome</th><th scope="col" class="num">preço</th></tr>
+                  <tr>
+                    <th scope="col">id</th>
+                    <th scope="col">nome</th>
+                    <th scope="col" class="num">preço</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @for (p of t.produtos; track p.id) {
-                    <tr><td>{{ p.id }}</td><td>{{ p.nome }}</td><td class="num">{{ p.preco | number: '1.2-2' }}</td></tr>
+                    <tr>
+                      <td>{{ p.id }}</td>
+                      <td>{{ p.nome }}</td>
+                      <td class="num">{{ p.preco | number: '1.2-2' }}</td>
+                    </tr>
                   }
                 </tbody>
               </table>
             }
             @if (t.escritaPermitida !== null) {
               <p>
-                <span class="badge" [class.badge--ok]="t.escritaPermitida" [class.badge--perigo]="!t.escritaPermitida">
+                <span
+                  class="badge"
+                  [class.badge--ok]="t.escritaPermitida"
+                  [class.badge--perigo]="!t.escritaPermitida"
+                >
                   INSERT {{ t.escritaPermitida ? 'permitido' : 'negado' }}
                 </span>
               </p>
@@ -109,7 +184,9 @@
       <section class="painel" aria-labelledby="titulo-leases">
         <div class="painel__topo">
           <h2 class="painel__titulo" id="titulo-leases">Leases ativos</h2>
-          <button type="button" class="botao botao--mini" (click)="carregarLeases()">Atualizar</button>
+          <button type="button" class="botao botao--mini" (click)="carregarLeases()">
+            Atualizar
+          </button>
         </div>
         @if (leasesVivos().length) {
           <ul class="leases">
@@ -117,10 +194,28 @@
               <li>
                 <span class="badge badge--tipo">{{ l.papel }}</span>
                 <code class="chave" [attr.title]="l.leaseId">{{ idCurto(l.leaseId) }}</code>
-                <span class="leases__ttl mono">{{ l.restante === 0 ? 'expirou' : formatarSegundos(l.restante) }}</span>
+                <span class="leases__ttl mono">{{
+                  l.restante === 0 ? 'expirou' : formatarSegundos(l.restante)
+                }}</span>
                 <span class="acoes">
-                  <button type="button" class="botao botao--mini" (click)="renovar(l.leaseId)" [disabled]="ocupado() || !l.renovavel" [attr.aria-label]="'Renovar o lease ' + idCurto(l.leaseId)">+5 min</button>
-                  <button type="button" class="botao botao--mini botao--perigo" (click)="revogar(l.leaseId)" [disabled]="ocupado()" [attr.aria-label]="'Revogar o lease ' + idCurto(l.leaseId)">Revogar</button>
+                  <button
+                    type="button"
+                    class="botao botao--mini"
+                    (click)="renovar(l.leaseId)"
+                    [disabled]="ocupado() || !l.renovavel"
+                    [attr.aria-label]="'Renovar o lease ' + idCurto(l.leaseId)"
+                  >
+                    +5 min
+                  </button>
+                  <button
+                    type="button"
+                    class="botao botao--mini botao--perigo"
+                    (click)="revogar(l.leaseId)"
+                    [disabled]="ocupado()"
+                    [attr.aria-label]="'Revogar o lease ' + idCurto(l.leaseId)"
+                  >
+                    Revogar
+                  </button>
                 </span>
               </li>
             }
@@ -132,8 +227,12 @@
 
       <section class="painel" aria-labelledby="titulo-dba">
         <div class="painel__topo">
-          <h2 class="painel__titulo" id="titulo-dba">Visão do DBA <span class="fraco mono">pg_roles</span></h2>
-          <button type="button" class="botao botao--mini" (click)="carregarUsuarios()">Atualizar</button>
+          <h2 class="painel__titulo" id="titulo-dba">
+            Visão do DBA <span class="fraco mono">pg_roles</span>
+          </h2>
+          <button type="button" class="botao botao--mini" (click)="carregarUsuarios()">
+            Atualizar
+          </button>
         </div>
         @if (usuarios(); as lista) {
           @if (lista.length) {
@@ -141,7 +240,9 @@
               @for (u of lista; track u.nome) {
                 <li>
                   <code>{{ u.nome }}</code>
-                  <span class="fraco">válido até {{ u.validoAte ? (u.validoAte | date: 'HH:mm:ss') : '—' }}</span>
+                  <span class="fraco"
+                    >válido até {{ u.validoAte ? (u.validoAte | date: 'HH:mm:ss') : '—' }}</span
+                  >
                 </li>
               }
             </ul>
@@ -149,7 +250,10 @@
             <p class="vazio">Nenhum usuário temporário no Postgres agora.</p>
           }
         }
-        <p class="painel__nota">Usuários criados pelo OpenBao começam com <code>v-</code>. Repare que o <code>VALID UNTIL</code> acompanha o lease.</p>
+        <p class="painel__nota">
+          Usuários criados pelo OpenBao começam com <code>v-</code>. Repare que o
+          <code>VALID UNTIL</code> acompanha o lease.
+        </p>
       </section>
     </div>
 
@@ -158,20 +262,30 @@
         <h2 class="painel__titulo" id="titulo-config">Como o lab configurou a engine</h2>
         <dl class="pares">
           <dt>conexão</dt>
-          <dd><code>database/config/{{ cfg.conexao.nome }}</code></dd>
+          <dd>
+            <code>database/config/{{ cfg.conexao.nome }}</code>
+          </dd>
           <dt>plugin</dt>
-          <dd><code>{{ cfg.conexao.plugin }}</code></dd>
+          <dd>
+            <code>{{ cfg.conexao.plugin }}</code>
+          </dd>
           <dt>connection_url</dt>
-          <dd><code class="chave">{{ cfg.conexao.urlConexao }}</code></dd>
+          <dd>
+            <code class="chave">{{ cfg.conexao.urlConexao }}</code>
+          </dd>
           <dt>usuário raiz</dt>
-          <dd><code>{{ cfg.conexao.usuario }}</code> (só o OpenBao conhece a senha)</dd>
+          <dd>
+            <code>{{ cfg.conexao.usuario }}</code> (só o OpenBao conhece a senha)
+          </dd>
           <dt>papéis</dt>
           <dd>{{ cfg.conexao.papeisPermitidos.join(', ') }}</dd>
         </dl>
         @for (papel of cfg.papeis; track papel.nome) {
           <details class="papel">
             <summary>
-              Papel <code>{{ papel.nome }}</code> — TTL {{ formatarSegundos(papel.ttlPadraoSegundos) }}, máximo {{ formatarSegundos(papel.ttlMaximoSegundos) }}
+              Papel <code>{{ papel.nome }}</code> — TTL
+              {{ formatarSegundos(papel.ttlPadraoSegundos) }}, máximo
+              {{ formatarSegundos(papel.ttlMaximoSegundos) }}
             </summary>
             <pre class="bloco-codigo">{{ papel.sqlCriacao.join('\n') }}</pre>
           </details>
@@ -185,7 +299,8 @@
 
     <h3>Segredos dinâmicos</h3>
     <p>
-      Um segredo estático (uma senha no KV) vale até alguém trocá-lo. Um <strong>segredo dinâmico</strong>
+      Um segredo estático (uma senha no KV) vale até alguém trocá-lo. Um
+      <strong>segredo dinâmico</strong>
       nasce no momento do pedido, é único para quem pediu e morre sozinho. Se vazar num log, o
       estrago dura minutos.
     </p>
@@ -194,22 +309,25 @@
     <p>
       Toda credencial dinâmica vem com um <code>lease_id</code> e uma duração. A aplicação pode
       <strong>renovar</strong> enquanto precisar (até o <code>max_ttl</code>) ou devolver com
-      <strong>revoke</strong>. Quando o lease acaba, o OpenBao roda o SQL de revogação: o usuário some
-      do banco.
+      <strong>revoke</strong>. Quando o lease acaba, o OpenBao roda o SQL de revogação: o usuário
+      some do banco.
     </p>
 
     <h3>Placeholders do papel</h3>
     <ul>
       <li><code ngNonBindable>{{name}}</code>: o nome gerado (<code>v-root-leitura-…</code>).</li>
       <li><code ngNonBindable>{{password}}</code>: senha aleatória gerada pelo OpenBao.</li>
-      <li><code ngNonBindable>{{expiration}}</code>: vira o <code>VALID UNTIL</code> do Postgres — uma segunda trava.</li>
+      <li>
+        <code ngNonBindable>{{expiration}}</code>: vira o <code>VALID UNTIL</code> do Postgres — uma
+        segunda trava.
+      </li>
     </ul>
 
     <h3>Raio de explosão menor</h3>
     <p>
       Cada instância da aplicação recebe o próprio usuário: o log do banco mostra quem fez o quê, e
-      revogar uma instância comprometida não derruba as outras. Dá para revogar tudo de um papel
-      com <code>bao lease revoke -prefix database/creds/leitura</code>.
+      revogar uma instância comprometida não derruba as outras. Dá para revogar tudo de um papel com
+      <code>bao lease revoke -prefix database/creds/leitura</code>.
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />

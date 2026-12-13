@@ -1,12 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import {
-  Embrulho,
-  Login,
-  PapelAppRole,
-  Resultado,
-  SecretIdGerado,
-} from '../../core/api/modelos';
+import { Embrulho, Login, PapelAppRole, Resultado, SecretIdGerado } from '../../core/api/modelos';
 
 @Service()
 export class AppRoleApi {

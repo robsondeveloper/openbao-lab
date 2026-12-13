@@ -43,11 +43,32 @@ export class SeloPage {
   protected readonly mascarar = mascarar;
 
   protected readonly endpoints: EndpointDoc[] = [
-    { endpoint: 'GET /v1/sys/seal-status', cli: 'bao status', descricao: 'Estado do selo, limite (t), total de partes (n) e progresso.' },
-    { endpoint: 'POST /v1/sys/init', cli: 'bao operator init -key-shares=5 -key-threshold=3', descricao: 'Inicializa: gera a chave raiz, divide em partes e devolve o token raiz. Só uma vez.' },
-    { endpoint: 'POST /v1/sys/unseal', cli: 'bao operator unseal <parte>', descricao: 'Entrega uma parte. Ao atingir o limite, o cofre abre.' },
-    { endpoint: 'POST /v1/sys/unseal {"reset":true}', cli: 'bao operator unseal -reset', descricao: 'Descarta as partes já enviadas nesta rodada.' },
-    { endpoint: 'POST /v1/sys/seal', cli: 'bao operator seal', descricao: 'Fecha o cofre na hora (exige sudo/root). A chave sai da memória.' },
+    {
+      endpoint: 'GET /v1/sys/seal-status',
+      cli: 'bao status',
+      descricao: 'Estado do selo, limite (t), total de partes (n) e progresso.',
+    },
+    {
+      endpoint: 'POST /v1/sys/init',
+      cli: 'bao operator init -key-shares=5 -key-threshold=3',
+      descricao:
+        'Inicializa: gera a chave raiz, divide em partes e devolve o token raiz. Só uma vez.',
+    },
+    {
+      endpoint: 'POST /v1/sys/unseal',
+      cli: 'bao operator unseal <parte>',
+      descricao: 'Entrega uma parte. Ao atingir o limite, o cofre abre.',
+    },
+    {
+      endpoint: 'POST /v1/sys/unseal {"reset":true}',
+      cli: 'bao operator unseal -reset',
+      descricao: 'Descarta as partes já enviadas nesta rodada.',
+    },
+    {
+      endpoint: 'POST /v1/sys/seal',
+      cli: 'bao operator seal',
+      descricao: 'Fecha o cofre na hora (exige sudo/root). A chave sai da memória.',
+    },
   ];
 
   constructor() {
@@ -67,11 +88,17 @@ export class SeloPage {
       return;
     }
     this.confirmandoSelar.set(false);
-    this.executar(() => firstValueFrom(this.api.selar()), 'Cofre selado. Agora qualquer leitura devolve 503.');
+    this.executar(
+      () => firstValueFrom(this.api.selar()),
+      'Cofre selado. Agora qualquer leitura devolve 503.',
+    );
   }
 
   protected reiniciar(): void {
-    this.executar(() => firstValueFrom(this.api.reiniciar()), 'Progresso descartado: comece de novo.');
+    this.executar(
+      () => firstValueFrom(this.api.reiniciar()),
+      'Progresso descartado: comece de novo.',
+    );
   }
 
   protected enviar(chave: ChaveSelo): void {
